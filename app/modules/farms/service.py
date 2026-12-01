@@ -21,7 +21,6 @@ from ...models import (SKU, Bin, Farm, GoodsReceipt, Listing, ProduceItem, Quali
 from ..inbound import service as inbound
 from ..serviceability import service as serviceability
 
-GRADES = ("A", "B", "C", "reject")
 LOCAL = clock.LOCAL
 
 

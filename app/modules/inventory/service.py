@@ -12,7 +12,7 @@ from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import case, func, select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from ... import clock, config, events, metrics
 from ...cache import atp_cache
@@ -75,7 +75,8 @@ def availability(db: Session, store_id: int, sku_ids: list[int] | None = None) -
             return [dict(row) for row in cached]          # copies, so a caller cannot change the cached list
         metrics.ATP_CACHE.labels("miss").inc()
     get_store(db, store_id)
-    query = select(StockLevel).where(StockLevel.store_id == store_id)
+    # The SKU comes in the same query: loaded row by row, it cost one query per item on every cache miss.
+    query = select(StockLevel).options(joinedload(StockLevel.sku)).where(StockLevel.store_id == store_id)
     if sku_ids:
         query = query.where(StockLevel.sku_id.in_(sku_ids))
     rows = db.scalars(query.execution_options(populate_existing=True)).all()
@@ -653,6 +654,7 @@ def near_expiry(db: Session, store_id: int, days: int = 2) -> list[dict]:
     today = clock.today()
     items = db.scalars(
         select(StockItem).join(Bin, Bin.id == StockItem.bin_id)
+        .options(contains_eager(StockItem.bin), joinedload(StockItem.sku))      # not one query per batch
         .where(StockItem.store_id == store_id, StockItem.qty > 0,
                StockItem.expiry_date >= today, StockItem.expiry_date <= today + timedelta(days=days))
         .order_by(StockItem.expiry_date, Bin.walk_seq)

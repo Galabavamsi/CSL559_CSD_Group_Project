@@ -1,4 +1,4 @@
-// Helpers shared by the demo pages (index.html and picker.html). Plain JavaScript, no build step.
+// Helpers shared by the hub pages. Plain JavaScript, no build step.
 // Load staff-login.js first.
 
 const $ = (id) => document.getElementById(id);

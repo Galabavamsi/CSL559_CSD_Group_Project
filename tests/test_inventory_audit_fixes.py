@@ -7,8 +7,7 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import select
 
-from app import clock, db as app_db
-from app import seed
+from app import clock, seed
 from app.db import Base
 from app.errors import DomainError
 from app.models import Bin, StockItem, Store
