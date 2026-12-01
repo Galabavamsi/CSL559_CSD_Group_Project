@@ -5,7 +5,7 @@ Delivery zones are H3 hexagon cells. `rebuild_zones` works out once which hub se
 measuring the distance to every hub on every request.
 
 Questions about real distance go to PostGIS, on the GiST index over `stores.location` (HLD 8):
-`nearest_store` is the nearest-neighbour search and `stores_covering` is ST_DWithin on each hub's own radius.
+`nearest_store` is the nearest-neighbour search.
 """
 import logging
 import math
@@ -13,7 +13,7 @@ import math
 import h3
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session, aliased
+from sqlalchemy.orm import Session
 
 from ... import config, events
 from ...errors import DomainError
@@ -51,24 +51,6 @@ def nearest_store(db: Session, lat: float, lng: float, city_id: int | None = Non
         query = query.where(Store.city_id == city_id)
     row = db.execute(query.limit(1)).first()
     return (row[0], row[1] / 1000) if row else None
-
-
-def stores_covering(db: Session, lat: float, lng: float) -> list[tuple[Store, float]]:
-    """Open or busy hubs whose service radius reaches this point, nearest first, each with its distance in km
-    (HLD 8, query 2: ST_DWithin). Unlike the H3 zones, this measures to the exact point and ignores the busy rule."""
-    point = as_point(lat, lng)
-    km = func.ST_Distance(Store.location, point, False) / 1000
-    # Two conditions on purpose. The radius is each hub's own, and PostGIS cannot use the index when the distance
-    # differs per row (the plan is a full scan; see docs/journal/2026-11-23-postgresql-postgis-only.md). The first
-    # condition uses one distance for every row, the largest radius any hub has, so the index narrows the hubs
-    # down; the second then applies each hub's real radius.
-    any_hub = aliased(Store)        # a second name for the table, so the subquery is not tied to the outer row
-    widest_km = select(func.max(any_hub.radius_km)).scalar_subquery()
-    rows = db.execute(select(Store, km).where(
-        Store.status != "closed",
-        func.ST_DWithin(Store.location, point, widest_km * 1000, False),
-        func.ST_DWithin(Store.location, point, Store.radius_km * 1000, False)).order_by(km)).all()
-    return [(store, distance) for store, distance in rows]
 
 
 def eta_minutes(store: Store, km: float) -> int:

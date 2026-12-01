@@ -1,12 +1,11 @@
 // Network planning map (task 4.4): store zones, demand by H3 cell, and suggested new sites.
-// Plain JavaScript, no build step. Logs in as the seeded ops user, like the stations in app.js.
+// Plain JavaScript, no build step. Logs in as the seeded ops user, like the stations in app.js. api, el and $ are
+// in common.js.
 
-const $ = (id) => document.getElementById(id);
 // Map colours come from .network in styles.css: fixed values, because the map tiles are light in either theme.
 const colour = (name) => getComputedStyle($("map")).getPropertyValue(name).trim();
 const customers = (n) => `+${n} customer${n === 1 ? "" : "s"}`;
 
-let token = null;
 let fitted = null; // the area last fitted: the stores and the suggested sites, or the city chosen
 let cities = [];   // from /v1/cities, for the city chooser
 // ?city=bhilai opens the map on one city; the chooser changes it. Everything is still drawn: only the view moves.
@@ -24,23 +23,6 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
 
-async function api(path, isRetry = false) {
-  token ??= await staffLogin("ops"); // staff-login.js
-  const res = await fetch(path, { headers: { Authorization: `Bearer ${token}` } });
-  if (res.status === 401 && !isRetry) {
-    token = null; // the token expired: log in again and retry once
-    return api(path, true);
-  }
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return res.json();
-}
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
 function drawCells(cells, field, fill) {
   const most = Math.max(1, ...cells.map((c) => c[field]));
   for (const cell of cells.filter((c) => c[field] > 0)) {
@@ -51,12 +33,10 @@ function drawCells(cells, field, fill) {
 }
 
 async function load() {
-  const [stores, cells, sites, allCities] = await Promise.all([
-    api("/v1/stores"),
-    api("/v1/network-planning/heatmap"),
-    api("/v1/network-planning/suggestions"),
-    api("/v1/cities"),
-  ]);
+  // One login for the four calls: common.js shares the token while it is on its way.
+  const [stores, cells, sites, allCities] = await Promise.all(
+    ["/v1/stores", "/v1/network-planning/heatmap", "/v1/network-planning/suggestions", "/v1/cities"]
+      .map((path) => api("GET", path, undefined, "ops")));
   layers.clearLayers();
   cities = allCities;
   $("city").replaceChildren(el("option", { value: "" }, "All cities"),

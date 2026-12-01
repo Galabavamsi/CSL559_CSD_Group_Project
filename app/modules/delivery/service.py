@@ -33,7 +33,6 @@ from ..serviceability import service as serviceability
 
 OPEN = ("assigned", "out")                          # a trip the agent is still on
 ENDED = ("delivered", "failed")                     # a stop that is over
-FAIL_REASONS = ("nobody_home", "refused", "not_found")
 LOCK = 0x46324854                                   # "F2HT" plus the hub's id: one trip-forming at a time per hub
 
 

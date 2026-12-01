@@ -55,42 +55,6 @@ def test_nearest_hub_skips_closed_hubs_unless_asked_and_can_be_kept_to_one_city(
     assert serviceability.nearest_store(db, *BHILAI)[1] > 900                     # the nearest one is in Bangalore
 
 
-def test_hubs_covering_a_point_are_those_whose_own_radius_reaches_it(db):
-    midway = (13.0033, 77.5958)          # about 3.5 km from each hub: outside both 3 km radii
-    assert serviceability.stores_covering(db, *midway) == []
-
-    db.get(Store, 2).radius_km = 4.0
-    db.commit()
-    assert [s.name for s, _ in serviceability.stores_covering(db, *midway)] == ["DS-02 North"]
-
-    db.get(Store, 1).radius_km = 4.0
-    db.commit()
-    covering = serviceability.stores_covering(db, *midway)
-    assert {s.name for s, _ in covering} == {"DS-01 Central", "DS-02 North"}
-    assert covering[0][1] <= covering[1][1]                                       # nearest first
-
-    db.get(Store, 1).status = "closed"
-    db.commit()
-    assert [s.name for s, _ in serviceability.stores_covering(db, *midway)] == ["DS-02 North"]
-
-
-def test_a_point_just_inside_the_radius_is_covered_and_just_outside_is_not(db):
-    store = db.get(Store, 1)
-    lat, lng = db.execute(text(
-        "SELECT ST_Y(p::geometry), ST_X(p::geometry) FROM "
-        "(SELECT ST_Project(location, 3000, radians(90)) AS p FROM stores WHERE id = 1) AS t")).one()
-    km = db.scalar(text("SELECT ST_Distance(location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, false) "
-                        "/ 1000 FROM stores WHERE id = 1"), {"lat": lat, "lng": lng})
-
-    store.radius_km = km + 0.001
-    db.commit()
-    assert [s.id for s, _ in serviceability.stores_covering(db, lat, lng)] == [1]
-
-    store.radius_km = km - 0.001
-    db.commit()
-    assert serviceability.stores_covering(db, lat, lng) == []
-
-
 def test_a_customer_outside_every_zone_is_told_the_nearest_hub_by_postgis(client):
     res = client.get("/v1/serviceability", params={"lat": BHILAI[0], "lng": BHILAI[1]}).json()
 

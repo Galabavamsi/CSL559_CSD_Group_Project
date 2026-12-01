@@ -3,32 +3,10 @@
 
 const REFRESH_MS = 15000;     // numbers like minutes waiting change without an event, so refresh now and then
 const EVENTS_SHOWN = 15;
-const $ = (id) => document.getElementById(id);
 
-let token = null;             // promise of the ops user's bearer token
 let store = 1;
 const live = { socket: null, generation: 0, refreshTimer: null };
-
-function opsToken() {
-  token ??= staffLogin("ops").catch((error) => { token = null; throw error; }); // staff-login.js
-  return token;
-}
-
-async function api(path, isRetry = false) {
-  const res = await fetch(path, { headers: { Authorization: `Bearer ${await opsToken()}` } });
-  if (res.status === 401 && !isRetry) {
-    token = null; // the token expired: log in again and retry once
-    return api(path, true);
-  }
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return res.json();
-}
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
+const opsGet = (path) => api("GET", path, undefined, "ops"); // api, el and $ are in common.js
 
 // ---------------------------------------------------------------- render
 
@@ -115,7 +93,7 @@ function addEvent(event) {
 
 async function refresh() {
   const shown = store;
-  const [board, city] = await Promise.allSettled([api(`/v1/stores/${shown}/kpis`), api("/v1/dashboard/overview")]);
+  const [board, city] = await Promise.allSettled([opsGet(`/v1/stores/${shown}/kpis`), opsGet("/v1/dashboard/overview")]);
   if (shown !== store) return; // the store changed while loading; a newer refresh is on its way
   if (board.status === "fulfilled") {
     renderActions(board.value.needs_action);
@@ -137,7 +115,7 @@ function refreshSafely() {
 
 async function loadEvents() {
   const shown = store;
-  const recent = await api(`/v1/events?store_id=${shown}&limit=${EVENTS_SHOWN}`);
+  const recent = await opsGet(`/v1/events?store_id=${shown}&limit=${EVENTS_SHOWN}`);
   if (shown !== store) return;
   $("events").replaceChildren(...(recent.length ? recent.map(eventItem) : [el("li", { className: "empty" }, "No events yet")]));
 }
@@ -148,7 +126,7 @@ async function connectLive() {
   const old = live.socket;
   live.socket = null; // so the old socket's close does not schedule a reconnect
   old?.close();
-  const bearer = await opsToken();
+  const bearer = await tokenFor("ops");
   if (generation !== live.generation) return; // the store changed while logging in
   const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/v1/ws/events?store_id=${store}`);
   live.socket = socket;
@@ -169,7 +147,7 @@ async function connectLive() {
   socket.onclose = () => {
     if (socket !== live.socket) return;
     live.socket = null;
-    token = null; // the server closes the socket when the token expires
+    delete tokens.ops; // the server closes the socket when the token expires
     $("live-status").textContent = "Reconnecting…";
     reconnectSoon();
   };
@@ -182,7 +160,7 @@ function reconnectSoon() {
 }
 
 async function start() {
-  const stores = await api("/v1/stores");
+  const stores = await opsGet("/v1/stores");
   $("store-select").replaceChildren(...stores.map((s) => el("option", { value: s.store_id }, s.name)));
   $("store-select").onchange = () => {
     store = Number($("store-select").value);
