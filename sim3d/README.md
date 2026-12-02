@@ -80,7 +80,7 @@ Good things to point at:
 
 - **Top bar:** clock (India time), play, pause, step, speeds 1× to 3600× (60× is one day in 24 minutes, as in the
   HLD), jump to 06:00 / 12:00 / 18:00, and the three views.
-- **Left, "Hinder":** 27 cases and 3 presets, each with an intensity and a duration, and every setting as a slider.
+- **Left, "Hinder":** 32 cases and 3 presets, each with an intensity and a duration, and every setting as a slider.
   A slider changes every hub; open a hub first to change that hub alone.
 - **Middle:** the 3D view. Region (hubs, H3 zones, farms, vehicles, agents, unserved demand, suggested sites),
   inside one hub, or A/B compare.
@@ -110,7 +110,7 @@ Reports are written to `reports/`. A baseline day for all seven hubs takes under
 npm test
 ```
 
-87 tests: the ported rules against the Python's answers (zones, pooling, routing, door code, rescue price, intake,
+111 tests: the ported rules against the Python's answers (zones, pooling, routing, door code, rescue price, intake,
 forecast, planning); determinism; the invariants checked every simulated minute, including under random levers;
 the directional test for each case (SIM_SPEC 10.3); 13 tests that pin the defects a fresh review found; and 2 that
 pin faults found by eye in the guided demo.
@@ -162,6 +162,26 @@ clusters) is made by `npx tsx tools/make_region.ts` and is frozen.
 | `tools/` | The exporter, the headless runner, the document generator |
 | `tests/` | Engine tests, acceptance tests, the smoke test |
 
+## Vehicles, temperature, households and sizing
+
+Added on 3 December 2026 (research: [`../sim3d-brief/research/agents_and_sizing.md`](../sim3d-brief/research/agents_and_sizing.md)):
+
+- **Vehicles** (`engine/rules/vehicles.ts`): an e-scooter, the exam's battery cart (50 kg, 40 km a charge, Rs 40,000)
+  and electric auto (300 kg, 70 km, Rs 2,00,000). Trips stop at the payload; a vehicle short of range goes on charge
+  (a 3-minute battery swap by default, or a plug); cost per order and per kg count the agent, the vehicle and the
+  electricity. Sliders under "Vehicles"; cases C30 (no swap), C31 (carts), C32 (autos).
+- **Temperature** (`engine/rules/temperature.ts`): produce ages by Q10 = 2.2 per 10 °C. Sliders for the room and the
+  cold room; cases C28 (cold room at 12 °C) and C29 (heat wave).
+- **Households as agents** (`engine/sim/households.ts`, off by default): about 6,000 households with pantries,
+  shopping hours, loyalty, satisfaction and churn; half subscribe. Switch it on under "Households (agents)". A bad
+  day then leaves households less satisfied and some gone after it ends. `npx tsx tools/households.ts 42 7` runs a
+  week of both models side by side.
+- **Sizing** (top bar): for the hubs in view, the orders a day each station could handle and which one limits them,
+  and the people that serves; and the exam's A3 sizing (warehouses, land, farmers, cart against auto, the digital
+  load) from inputs you can change.
+- **On the map:** each trip's route, vehicles sized by kind, charging counts, and in household mode every household
+  as a dot from red (unhappy) to green (happy).
+
 ## What to know before the demo
 
 Findings the model produces, worth saying out loud (details in `docs/MODEL.md`, "Decisions"):
@@ -174,6 +194,11 @@ Findings the model produces, worth saying out loud (details in `docs/MODEL.md`, 
 4. **Batch picking makes a hub robust to losing pickers:** one picker at full speed still carries the day.
 5. **Baseline waste is near zero,** because requests net off the shelf and FEFO sells the oldest first. Waste shows
    up in a slump, a cold-room failure, or when bags come back.
+
+6. **A scooter on a plug alone runs flat by mid-afternoon:** an agent rides about 108 km a day against an 80 km
+   range, so the hub needs battery swaps (C30 shows the alternative).
+7. **The driver is most of the cost of a delivery**, so pooling matters more than the vehicle; an electric auto is
+   cheaper per kg only when it is full, which suits scheduled subscription rounds, not on-demand orders (C32).
 
 Not built yet: packaged goods from the mother hub (so case C25 does nothing), live mode against a running
 backend, and a dark theme. The 2-hour soak test at 600× has not been run.

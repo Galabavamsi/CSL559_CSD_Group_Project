@@ -17,7 +17,7 @@ How a case is measured: two engines with the same seed run to the case's start; 
 | C7 | Picker shortage | Pickers 4 → 1 at BH-01, and the one left is a trainee at 40% speed | 17:00 | 5 h | as expected | 2 of 4 |
 | C8 | Batch picking off | Batching switched off, with the picker shortage of C7 at BH-01 so that a queue forms | 17:00 | 5 h | as expected | 4 of 4 |
 | C9 | Poor slotting | Home bins random instead of by sales | 05:00 | 48 h | as expected | 4 of 4 |
-| C10 | Cold-room failure | Chilled zone down 6 h at BH-04 | 07:00 | 6 h | as expected | 3 of 4 |
+| C10 | Cold-room failure | Chilled zone down 6 h at BH-04 | 07:00 | 6 h | as expected | 2 of 4 |
 | C11 | Hub full | Capacity 5000 → 300 kg at BH-01 | 05:00 | 48 h | as expected | 4 of 4 |
 | C12 | Phantom stock | 2% of units vanish unseen each day | 05:00 | 48 h | as expected | 3 of 4 |
 | C13 | Hub closed | BH-01 closed for 3 h | 18:00 | 3 h | as expected | 4 of 4 |
@@ -35,6 +35,11 @@ How a case is measured: two engines with the same seed run to the case's start; 
 | C25 | Truck delay | Mother-hub lead time 1 → 3 days | 05:00 | 72 h | no direction tested |  |
 | C26 | IT outage | API unreachable for 20 min | 19:00 | 20 min | as expected | 4 of 4 |
 | C27 | Database failover | A blip: a few calls fail for 14 s | 19:00 | 14 s | no direction tested |  |
+| C28 | Cold room running warm | Cold room 4 °C → 12 °C at BH-04 for a day | 05:00 | 24 h | as expected | 4 of 4 |
+| C29 | Heat wave | Room temperature 30 °C → 42 °C for 2 days | 05:00 | 48 h | as expected | 4 of 4 |
+| C30 | No battery swap | Swap station 3 min → none: plug charging only | 05:00 | 24 h | as expected | 4 of 4 |
+| C31 | Battery carts | Scooters → the exam's battery carts (50 kg, 40 km, 20 km/h), plug charging | 05:00 | 24 h | as expected | 4 of 4 |
+| C32 | Electric autos | Scooters → electric autos (300 kg, 25 stops); trips wait for 12 orders or 30 min | 05:00 | 24 h | as expected | 4 of 4 |
 
 **Presets** combine cases: P1 Diwali evening in the rain (C14 + C20); P2 Bad morning (C1 + C6); P3 Hot day (C4 + C10).
 
@@ -47,11 +52,11 @@ docs/DESIGN.md asks for this. Demand is swept from a tenth of the baseline to th
 | ×0.1 | 24.71 | 1.22 | 4.18 km | 4.49 km | 6.97% | 20.6 min |
 | ×0.25 | 56.29 | 1.62 | 3.87 km | 4.54 km | 14.8% | 21.5 min |
 | ×0.5 | 104 | 2.15 | 3.50 km | 4.52 km | 22.6% | 22.6 min |
-| ×0.75 | 156 | 2.57 | 3.28 km | 4.56 km | 28.1% | 23.2 min |
-| ×1 | 206 | 3.00 | 3.11 km | 4.56 km | 31.9% | 24.6 min |
-| ×1.5 | 299 | 3.58 | 2.77 km | 4.59 km | 39.6% | 26.3 min |
-| ×2 | 362 | 4.04 | 2.52 km | 4.57 km | 44.9% | 28.7 min |
-| ×3 | 398 | 4.60 | 2.04 km | 4.53 km | 54.9% | 38.9 min |
+| ×0.75 | 156 | 2.58 | 3.27 km | 4.56 km | 28.2% | 23.2 min |
+| ×1 | 206 | 3.00 | 3.10 km | 4.56 km | 32.1% | 24.6 min |
+| ×1.5 | 299 | 3.61 | 2.77 km | 4.59 km | 39.7% | 26.6 min |
+| ×2 | 362 | 4.05 | 2.50 km | 4.57 km | 45.3% | 28.8 min |
+| ×3 | 398 | 4.62 | 2.04 km | 4.53 km | 55.1% | 39.2 min |
 
 Reading it: with the rule "4 orders or 10 minutes", pooling already saves kilometres at a tenth of the baseline, because two orders that happen to wait together share a trip. The saving grows with the order rate and flattens once trips fill to the cap of 6. The price is time: fuller trips are longer trips, so the median order-to-door grows from about 20 minutes to 38 as demand rises to three times the baseline, where agents also start to run short.
 
@@ -91,7 +96,7 @@ Arrival delay +90 min (mean). Lots reach the dock after the morning peak has sta
 | Lots on the dock | 0.53 | 0.54 | up | as expected |
 | Farms arriving in their slot | 99.4% | 63.8% | down | as expected |
 
-Also moved: stock.low signals 59 → 31; Price-change refusals 9 → 5; Stock-out rate 2.83% → 3.24%; SKUs out of stock 2.38 → 2.73; Lots on their way 95.25 → 106; Units at the rescue price now 147 → 135.
+Also moved: stock.low signals 59 → 31; Price-change refusals 9 → 5; Stock-out rate 2.83% → 3.24%; SKUs out of stock 2.38 → 2.73; Lots on their way 95.25 → 106; Units at the rescue price now 146 → 135.
 
 ## C4 Bad batch (heat wave)
 
@@ -137,7 +142,7 @@ Pickers 4 → 1 at BH-01, and the one left is a trainee at 40% speed. The queue 
 | Busy minutes | 0.0 min | 22.0 min | up | as expected |
 | Turned-away lookups | 75 | 76 | up | as expected |
 
-Also moved: Hubs busy now 0 → 0.08; Orders waiting for a picker 0 → 1.15; Queue wait (p90) 0 s → 112 s; Claim to packed (p90) 96 s → 210 s; Orders being picked 2.04 → 2.67; Picker utilisation 9.51% → 12.4%.
+Also moved: Hubs busy now 0 → 0.08; Orders waiting for a picker 0 → 1.15; Queue wait (p90) 0 s → 112 s; Claim to packed (p90) 96 s → 210 s; Units wasted 34 → 26; Orders being picked 2.04 → 2.67.
 
 ## C8 Batch picking off
 
@@ -148,7 +153,7 @@ Batching switched off, with the picker shortage of C7 at BH-01 so that a queue f
 | Orders per walk | 1.04 | 1 | down | as expected |
 | Walk steps per order | 23.00 | 23.64 | up | as expected |
 
-Also moved: Busy minutes 22.0 min → 171.8 min; Hubs busy now 0.08 → 0.49; Orders waiting for a picker 1.15 → 3.72; Queue wait (p90) 112 s → 227 s; Claim to packed (p90) 210 s → 108 s; Order to packed (p90) 336 s → 408 s.
+Also moved: Busy minutes 22.0 min → 171.8 min; Hubs busy now 0.08 → 0.49; Orders waiting for a picker 1.15 → 3.72; Queue wait (p90) 112 s → 227 s; Claim to packed (p90) 210 s → 108 s; Lowest charge left now 3.73 km → 4.72 km.
 
 ## C9 Poor slotting
 
@@ -207,7 +212,7 @@ BH-01 closed for 3 h. Its cells go to a neighbour only where the neighbour's own
 | Coverage (lookups served) | 90.6% | 84.6% | down | as expected |
 | Turned-away lookups | 59 | 97 | up | as expected |
 
-Also moved: Busy minutes 0.0 min → 0.1 min; Orders waiting for a picker 0 → 1.46; Seconds since a hub's last event 309 s → 58.2 min; Oldest bag has waited 484 s → 78.1 min; Price-change refusals 7 → 3; Wanted items not on sale 36 → 19.
+Also moved: Busy minutes 0.0 min → 0.1 min; Orders waiting for a picker 0 → 1.46; Seconds since a hub's last event 314 s → 58.1 min; Oldest bag has waited 502 s → 77.5 min; Price-change refusals 7 → 3; Packed to rider (p90) 10.4 min → 19.9 min.
 
 ## C14 Festival rush
 
@@ -215,12 +220,12 @@ Day ×2, peak hours ×4. Many more holds and orders.
 
 | Metric | Baseline | Hindered | Expected | Result |
 | --- | --- | --- | --- | --- |
-| Pooling factor (orders per trip) | 3.00 | 4.32 | up | as expected |
-| Holds refused for lack of stock | 0 | 52 | up | as expected |
-| Paid orders | 1,445 | 2,735 | up | as expected |
-| km per order, pooled | 3.11 km | 2.27 km | down | as expected |
+| Pooling factor (orders per trip) | 3.00 | 4.35 | up | as expected |
+| Holds refused for lack of stock | 0 | 51 | up | as expected |
+| Paid orders | 1,445 | 2,731 | up | as expected |
+| km per order, pooled | 3.10 km | 2.25 km | down | as expected |
 
-Also moved: Busy minutes 0.0 min → 82.8 min; Cancellation rate 0.0% → 0.11%; Hubs busy now 0 → 0.06; Orders waiting for a picker 0 → 0.25; Cancelled orders 0 → 3; Inventory days 0.70 d → 0.01 d.
+Also moved: Busy minutes 0.0 min → 93.1 min; Cancellation rate 0.0% → 0.11%; Hubs busy now 0 → 0.05; Orders waiting for a picker 0 → 0.36; Cancelled orders 0 → 3; Inventory days 0.70 d → 0.01 d.
 
 ## C15 Demand slump
 
@@ -228,10 +233,10 @@ Demand ×0.4. Trips leave on the 10-minute timeout with one or two orders; stock
 
 | Metric | Baseline | Hindered | Expected | Result |
 | --- | --- | --- | --- | --- |
-| Pooling factor (orders per trip) | 2.99 | 1.93 | down | as expected |
+| Pooling factor (orders per trip) | 3 | 1.93 | down | as expected |
 | Vehicle load factor | 19.9% | 12.9% | down | as expected |
 | Units written off for expiry | 0 | 54 | up | as expected |
-| km per order, pooled | 3.12 km | 3.66 km | up | as expected |
+| km per order, pooled | 3.11 km | 3.66 km | up | as expected |
 
 Also moved: Holds refused for lack of stock 2 → 0; Shortfall against the listing 9.53% → 0.0%; Spoilage rate (north star) 0.0% → 0.40%; Wastage 0.0% → 1.22%; Wastage value ₹0 → ₹1,188; Count difference value ₹7,548 → ₹624.
 
@@ -244,7 +249,7 @@ Demand ×5 in Risali and Kumhari. Lookups there are turned away; the planner sug
 | Turned-away lookups | 358 | 966 | up | as expected |
 | Requests for delivery | 95 | 231 | up | as expected |
 
-Also moved: Demand the best new site would gain 173 → 652; Customers refused 373 → 982; Unmet demand 467 → 1,188; Coverage (lookups served) 90.1% → 77.2%; Units wasted 139 → 154; Price-change refusals 13 → 14.
+Also moved: Demand the best new site would gain 173 → 652; Customers refused 373 → 982; Unmet demand 467 → 1,188; Coverage (lookups served) 90.1% → 77.2%; Price-change refusals 13 → 14; Units wasted 146 → 152.
 
 ## C17 Payment outage
 
@@ -255,7 +260,7 @@ Payments fail for 30 min. Holds sit unpaid, then expire after 10 minutes: units 
 | Expired holds released | 19 | 93 | up | as expected |
 | Hold conversion | 89.5% | 61.8% | down | as expected |
 
-Also moved: Hold expiry rate 7.12% → 34.8%; Agents free now 7.56 → 14.89; Inventory days 0.43 d → 0.67 d; Seconds since a hub's last event 265 s → 416 s; Bags late for a rider 106 → 68; Holds in progress 11.67 → 17.83.
+Also moved: Hold expiry rate 7.12% → 34.8%; Lowest charge left now 2.58 km → 1.03 km; Agents free now 7 → 14.39; Bags late for a rider 116 → 70; Bags waiting at the hub 12.56 → 7.83; Inventory days 0.43 d → 0.67 d.
 
 ## C18 Cart abandonment
 
@@ -274,11 +279,11 @@ Agents 5 → 1 at BH-02. Packed bags wait for a free agent.
 
 | Metric | Baseline | Hindered | Expected | Result |
 | --- | --- | --- | --- | --- |
-| Packed to rider (p90) | 10.4 min | 62.2 min | up | as expected |
-| On-time delivery | 97.2% | 83.4% | down | as expected |
-| Bags late for a rider | 279 | 342 | up | as expected |
+| Packed to rider (p90) | 10.5 min | 64.1 min | up | as expected |
+| On-time delivery | 96.4% | 82.2% | down | as expected |
+| Bags late for a rider | 302 | 365 | up | as expected |
 
-Also moved: Busy minutes 0.0 min → 180.4 min; Cancellation rate 0.0% → 0.33%; Hubs busy now 0 → 0.43; Orders waiting for a picker 0 → 3.44; Cancelled orders 0 → 2; Oldest bag has waited 367 s → 126.2 min.
+Also moved: Busy minutes 0.0 min → 180.4 min; Cancellation rate 0.0% → 0.33%; Hubs busy now 0 → 0.43; Orders waiting for a picker 0 → 3.56; Cancelled orders 0 → 2; Oldest bag has waited 377 s → 127.1 min.
 
 ## C20 Monsoon evening
 
@@ -286,11 +291,11 @@ Riding speed ×0.5; failed deliveries +5 points. Trips take twice as long; agent
 
 | Metric | Baseline | Hindered | Expected | Result |
 | --- | --- | --- | --- | --- |
-| On-time delivery | 97.2% | 57.7% | down | as expected |
-| Trip duration (median) | 34.1 min | 58.8 min | up | as expected |
+| On-time delivery | 96.4% | 59.1% | down | as expected |
+| Trip duration (median) | 33.5 min | 55.2 min | up | as expected |
 | Failed deliveries | 13 | 56 | up | as expected |
 
-Also moved: Units wasted 31 → 162; Oldest bag has waited 428 s → 24.2 min; Packed to rider (p90) 10.4 min → 28.1 min; Bags waiting at the hub 7.68 → 19.94; Order to door (p90) 40.6 min → 76.1 min; Agents free now 16.61 → 8.86.
+Also moved: Units wasted 34 → 156; Oldest bag has waited 440 s → 23.5 min; Packed to rider (p90) 10.5 min → 29.0 min; Bags waiting at the hub 8.40 → 20.60; Order to door (p90) 41.3 min → 80.0 min; Agents free now 16.44 → 8.96.
 
 ## C21 Door problems
 
@@ -298,12 +303,12 @@ Nobody home 15%; wrong codes 20%. More failed stops and locked codes.
 
 | Metric | Baseline | Hindered | Expected | Result |
 | --- | --- | --- | --- | --- |
-| Fill rate, delivered | 98.0% | 84.0% | down | as expected |
+| Fill rate, delivered | 98.0% | 83.8% | down | as expected |
 | Delivery success rate | 98.1% | 83.9% | down | as expected |
 | Failed deliveries | 28 | 233 | up | as expected |
 | Door-code tries per stop | 1.00 | 1.05 | up | as expected |
 
-Also moved: Units wasted 77 → 633; Order to door (p90) 40.6 min → 41.1 min; Order to door (median) 24.6 min → 24.8 min; Farm-to-door time (median) 36.8 h → 36.9 h; On-time delivery 97.4% → 97.2%; Units per stop 2.74 → 2.74.
+Also moved: Units wasted 80 → 641; Delivery cost per kg ₹23 → ₹27; kg delivered per agent-day 67 kg → 57 kg; Order to door (median) 24.6 min → 24.5 min; On-time delivery 97.0% → 96.9%; Farm-to-door time (median) 36.8 h → 36.8 h.
 
 ## C22 The pooling knob (slower)
 
@@ -311,11 +316,11 @@ Trip trigger 4 orders / 10 min → 8 orders / 30 min. Trips wait longer and fill
 
 | Metric | Baseline | Hindered | Expected | Result |
 | --- | --- | --- | --- | --- |
-| Pooling factor (orders per trip) | 3.00 | 6.31 | up | as expected |
-| Order to door (median) | 24.6 min | 45.1 min | up | as expected |
-| km per order, pooled | 3.11 km | 2.17 km | down | as expected |
+| Pooling factor (orders per trip) | 3.00 | 6.28 | up | as expected |
+| Order to door (median) | 24.6 min | 44.5 min | up | as expected |
+| km per order, pooled | 3.10 km | 2.18 km | down | as expected |
 
-Also moved: Oldest bag has waited 332 s → 16.2 min; Packed to rider (p90) 10.6 min → 29.2 min; Bags waiting at the hub 5.34 → 12.87; Vehicle load factor 19.9% → 41.8%; Trip duration (median) 32.3 min → 55.5 min; Order to door (p90) 40.6 min → 68.8 min.
+Also moved: Oldest bag has waited 336 s → 16.4 min; Packed to rider (p90) 10.6 min → 29.3 min; Bags waiting at the hub 5.55 → 12.98; Vehicle load factor 19.9% → 41.6%; Agent time spent charging 0.39% → 0.21%; Charges during the day 44 → 23.
 
 ## C23 Forecast too high
 
@@ -355,10 +360,74 @@ API unreachable for 20 min. Customers cannot hold or pay; staff cannot scan; das
 | Paid orders | 218 | 181 | down | as expected |
 | Requests lost to an outage | 0 | 82 | up | as expected |
 
-Also moved: Demand the best new site would gain 15 → 5.75; Unmet demand 35.38 → 18.88; Bags late for a rider 90 → 53; Seconds since a hub's last event 257 s → 419 s; Agents free now 7.50 → 11.88; Requests for delivery 6 → 4.
+Also moved: Demand the best new site would gain 15 → 5.75; Unmet demand 35.38 → 18.88; Bags late for a rider 97 → 53; Agents free now 7 → 11.25; Seconds since a hub's last event 263 s → 415 s; Bags waiting at the hub 12.25 → 8.06.
 
 ## C27 Database failover
 
 A blip: a few calls fail for 14 s. Almost nothing changes: shows resilience.
 
-Also moved: Bags waiting at the hub 11.08 → 11; Holds in progress 11.83 → 11.92; Walk steps per order 23.64 → 23.48; Vehicle load factor 25.0% → 24.9%; Inventory days 0.45 d → 0.46 d; Picker utilisation 12.8% → 12.7%.
+Also moved: Holds in progress 11.83 → 11.92; Walk steps per order 23.64 → 23.48; Bags waiting at the hub 12.17 → 12.08; Vehicle load factor 25.5% → 25.3%; Inventory days 0.45 d → 0.46 d; Picker utilisation 12.8% → 12.7%.
+
+## C28 Cold room running warm
+
+Cold room 4 °C → 12 °C at BH-04 for a day. The room still works, but chilled stock ages about 1.9× as fast (Q10).
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| Share sold at the rescue price | 6.15% | 6.89% | up | as expected |
+
+Also moved: Price-change refusals 9 → 10; Rescue revenue given up ₹1,589 → ₹1,756; Units at the rescue price now 146 → 149; SKUs with the right days of cover 39.0% → 38.2%; Near-expiry units 390 → 395; Units wasted 80 → 81.
+
+## C29 Heat wave
+
+Room temperature 30 °C → 42 °C for 2 days. Ambient produce on open shelves and chilled lots on the dock age faster (Q10).
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| Units at the rescue price now | 144 | 158 | up | as expected |
+| Share sold at the rescue price | 6.40% | 8.30% | up | as expected |
+| Near-expiry units | 368 | 431 | up | as expected |
+
+Also moved: Refunds ₹24 → ₹71; Counts waiting for approval 0.04 → 0.08; Rescue revenue given up ₹3,308 → ₹5,233; Holds refused for lack of stock 2 → 3; Units dropped from orders 2 → 3; Count difference value ₹7,548 → ₹10,776.
+
+## C30 No battery swap
+
+Swap station 3 min → none: plug charging only. Scooters that run flat wait hours at the plug; fewer agents are free.
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| Packed to rider (p90) | 10.6 min | 165.4 min | up | as expected |
+| On-time delivery | 97.0% | 66.9% | down | as expected |
+| Bags late for a rider | 789 | 1,025 | up | as expected |
+| Agent time spent charging | 0.39% | 26.3% | up | as expected |
+
+Also moved: Busy minutes 0.0 min → 292.7 min; Cancellation rate 0.0% → 0.14%; Hubs busy now 0 → 0.20; Orders waiting for a picker 0 → 3.27; Cancelled orders 0 → 2; Oldest bag has waited 336 s → 86.6 min.
+
+## C31 Battery carts
+
+Scooters → the exam's battery carts (50 kg, 40 km, 20 km/h), plug charging. Slower trips and charging stops; cheaper vehicles.
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| On-time delivery | 97.0% | 52.9% | down | as expected |
+| Trip duration (median) | 31.7 min | 40.3 min | up | as expected |
+| Order to door (median) | 24.6 min | 45.5 min | up | as expected |
+| Agent time spent charging | 0.39% | 33.3% | up | as expected |
+| Charges during the day | 44 | 76 | up | as expected |
+
+Also moved: Busy minutes 0.0 min → 173.5 min; Cancellation rate 0.0% → 0.07%; Hubs busy now 0 → 0.12; Orders waiting for a picker 0 → 0.66; Cancelled orders 0 → 1; Packed to rider (p90) 10.6 min → 139.3 min.
+
+## C32 Electric autos
+
+Scooters → electric autos (300 kg, 25 stops); trips wait for 12 orders or 30 min. Big pooled trips: fewer km per order, longer waits at the door.
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| Pooling factor (orders per trip) | 3.00 | 6.34 | up | as expected |
+| On-time delivery | 97.0% | 61.2% | down | as expected |
+| Trip duration (median) | 31.7 min | 55.5 min | up | as expected |
+| km per order, pooled | 3.10 km | 2.18 km | down | as expected |
+| Delivery cost per kg | ₹23 | ₹25 | up | as expected |
+| Electricity per order | 0.09 | 0.26 | up | as expected |
+
+Also moved: Oldest bag has waited 336 s → 16.3 min; Packed to rider (p90) 10.6 min → 29.2 min; Bags waiting at the hub 5.55 → 12.95; Vehicle load factor 19.9% → 41.9%; Order to door (median) 24.6 min → 44.6 min; Order to door (p90) 41.3 min → 69.6 min.

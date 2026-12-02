@@ -55,8 +55,18 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 | Z1b | Hold expiry rate | holds expired ÷ holds made |  |  | last hour | gap | gap |
 | Z2 | Cancellation rate | cancelled orders ÷ paid orders |  |  | last hour | gap | gap |
 | Z10 | Share sold at the rescue price | rescue units sold ÷ units sold |  |  | this run | gap | gap |
+| A1 | Households using us | households that have not left |  |  | now | simulator estimate | engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A2 | People served | people in the households that use us |  |  | now | simulator estimate | engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A3 | Household satisfaction (mean) | mean of each household's smoothed experience: 1 on time and complete, 0 a failed delivery |  |  | now | simulator estimate | engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A4 | Household loyalty (mean) | mean loyalty, the habit term of the choice logit |  |  | now | simulator estimate | engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A5 | Households that left | weekly chance θ ~ Beta(1.5, 98.5), × (1 + 3 × (1 − satisfaction)) |  |  | this run | simulator estimate | Fader & Hardie 2007; engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A6 | Households that joined | Bass: (p + q × A ÷ M) × (M − A) a day per area |  |  | this run | simulator estimate | Bass 1969; engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A7 | Shopping trips lost to another shop | chose elsewhere by the logit, or went elsewhere after our shop failed them (56% of failures) |  |  | last hour | simulator estimate | Gruen, Corsten & Bharadwaj 2002; engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A8 | Orders from subscriptions | subscription orders ÷ paid orders |  |  | last hour | simulator estimate | engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
+| A9 | Days between a household's orders (median) | time between two paid orders of one household, median |  |  | this run | simulator estimate | engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3 |
 
 - **Orders per hub per day:** The HLD's pilot size. The baseline runs lower: see docs/MODEL.md, "Chilled space".
+- **People served:** How many people the network feeds some of their produce to. The exam's sizing (agents_and_sizing.md 2.1) is the whole need; this is the share that comes to us.
 
 ## Inventory
 
@@ -136,7 +146,7 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 | H2 | Fill rate, delivered | items delivered ÷ items ordered, over finished stops |  | ≥ 97.0% | last hour | HLD | HLD p.18 |
 | H4 | Farm-to-door time (median) | delivered time − harvest time, median |  | ≤ 36.0 h | last hour | HLD | HLD p.18; harvest taken as 05:00 on the harvest day (ASSUMPTION) |
 | Y2 | Pooling factor (orders per trip) | orders on trips ÷ trips |  | ≥ 4 | last hour | docs only | HLD p.18; docs/DESIGN.md:575 |
-| H8 | Vehicle load factor | kg carried ÷ (trips × vehicle capacity) |  | ≥ 80.0% | last hour | simulator estimate | HLD p.18; capacity 25 kg is an ASSUMPTION |
+| H8 | Vehicle load factor | kg carried ÷ (trips × vehicle payload) |  | ≥ 80.0% | last hour | simulator estimate | HLD p.18; payloads in engine/rules/vehicles.ts (scooter 25 kg ASSUMPTION; cart 50 kg and auto 300 kg from the exam) |
 | H11 | On-time delivery | delivered within the promise ÷ delivered |  | ≥ 95.0% | last hour | simulator estimate | HLD p.18; the 50-minute promise is an ASSUMPTION |
 | D1 | Bags waiting at the hub | packed orders on no trip |  |  | now | in the code | app/modules/delivery/service.py:42-51 |
 | D2 | Oldest bag has waited | now − packed_at of the first in the queue |  |  | now | in the code | app/modules/delivery/service.py:54-59 |
@@ -155,6 +165,12 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 | Y3c | km saved by pooling | 1 − pooled km ÷ km with every order alone |  |  | last hour | docs only | docs/DESIGN.md:576 |
 | Y4 | Units wasted | units written off as expiry or damage + units in bags that came back [design] |  |  | this run | docs only | docs/DESIGN.md:576 |
 | Z7 | Agent utilisation | time on trips ÷ time on duty |  |  | last hour | gap | gap |
+| X11 | kg delivered per agent-day | kg delivered ÷ agent-days on duty (16 h) |  |  | last hour | simulator estimate | simulator |
+| X12 | Agent time spent charging | seconds on charge ÷ seconds on duty |  |  | last hour | simulator estimate | simulator: range in engine/rules/vehicles.ts |
+| X13 | Charges during the day | times a vehicle went on charge because it could not make the next trip |  |  | last hour | simulator estimate | simulator |
+| X14 | Trips longer than a full charge | trips planned longer than the vehicle's range (they still go) |  |  | last hour | simulator estimate | simulator |
+| X15 | Electricity per order | kWh used ÷ stops made |  |  | last hour | simulator estimate | kWh per km in engine/rules/vehicles.ts (ASSUMPTION) |
+| X16 | Lowest charge left now | the fewest road km any agent has left |  |  | now | simulator estimate | simulator |
 
 - **Pooling factor (orders per trip):** The HLD target is at peak.
 
@@ -195,7 +211,8 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 
 | Code | Metric | Formula | Build target | HLD target | Window | Kind | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| X5 | Delivery cost per order (estimate) | agent hours on duty × cost per hour ÷ stops |  |  | last hour | simulator estimate | ASSUMPTION: agent cost per hour |
+| X5 | Delivery cost per order (estimate) | (agent pay + vehicle capex ÷ life + upkeep + kWh × tariff) ÷ stops |  |  | last hour | simulator estimate | ASSUMPTION: agent cost per hour; vehicles in engine/rules/vehicles.ts; Rs 7.02/kWh (Chhattisgarh EV tariff 2025-26) |
+| X10 | Delivery cost per kg | the same spend ÷ kg delivered |  |  | last hour | simulator estimate | exam A3: "the estimated cost of delivering 1 kg" |
 | X6 | Revenue | value sold (estimate) |  |  | this run | simulator estimate | simulator |
 | X7 | Farmer payout | accepted kg × ask price; demo farms ask 55% of the selling price |  |  | this run | simulator estimate | app/demo_supply.py:64, 92 |
 | X8 | Rescue revenue given up | full price − rescue price, over rescue units sold |  |  | this run | simulator estimate | simulator |

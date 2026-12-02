@@ -156,14 +156,19 @@ Cities, hubs, farms and demand clusters are frozen in `data/region.json` (made b
 | `loadBagS` | Time to load a bag at the hub | 15 s | 5–120 | not in the code or the documents |
 | `failRate` | Failed deliveries | 0.02 | 0–0.3 | two thirds nobody home, the rest refused or not found; 2% keeps delivered fill rate near the HLD's 97% |
 | `wrongCodeRate` | Wrong door code per try | 0.02 | 0–0.6 | not in the code or the documents |
-| `vehicleKg` | Vehicle capacity (scooter) | 25 kg | 5–100 | used for the vehicle load factor only |
+| `vehicleKind` | Delivery vehicle: 0 e-scooter, 1 battery cart, 2 electric auto | 0 | 0–2 | the app has no vehicles; payload, range, speed, charge time and cost of each are in engine/rules/vehicles.ts |
+| `batteryHealth` | Battery health | 1 x | 0.5–1 | capacity left: 1 when new, 0.8 at the end of a traction battery's life (the usual mark); range scales with it |
+| `swapMin` | Battery swap at the hub takes | 3 min | 0–20 | delivery e-scooter fleets in India swap batteries at a station in a few minutes; 0 = no swap station, so the vehicle is plugged in and waits for its charge. With plug charging alone an 80 km scooter runs flat by mid-afternoon: an agent rides about 108 km a day |
+| `inrPerKWh` | Electricity price | 7.02 INR | 3–15 | Chhattisgarh low-voltage EV-charging tariff 2025-26 (The Hitavada, 12 July 2025) |
 | `agentCostPerHour` | Agent cost per hour | 90 INR | 30–300 | for delivery cost per order only |
 | `farmerKmh` | Farmer scooter speed | 36.6 km/h | 10–60 | measured run (docs/DESIGN.md 1.2) |
 | `farmerRoadFactor` | Farmer road km per straight km | 1.34 x | 1–2 | measured run (docs/DESIGN.md 1.2) |
 | `shrinkPerDay` | Units that vanish unseen each day | 0.0005 | 0–0.05 | drives empty shelves and counts. A missing unit makes a pick short; the code then writes off that bin and opens a count, which finds the units still there, so baseline inventory accuracy reads well under 99.5% (see that metric) |
 | `countsPerDay` | Bins counted each afternoon | 4 bins | 0–18 | HLD: fast movers daily, others weekly |
 | `countDelayMin` | A blind count is done after | 20 min | 1–120 | someone has to walk to the bin |
-| `coldAging` | Chilled stock outside the cold ages | 8 x | 1–16 | cases C6 and C10: while the cold room is down or the lot waits on the dock. SIM_SPEC suggests 4x; at 4x a six-hour failure costs 18 hours of shelf life, which a hub that sells its stock within a day absorbs without one write-off, so 8x is used (a day of life lost every three and a half hours) |
+| `q10` | Q10: ageing speeds up this much per 10 °C | 2.2 x | 1.5–3.5 | respiration of produce roughly doubles per 10 °C (NC State Extension, Postharvest Engineering); 2 to 3 is usual between 0 and 30 °C. With 30 °C in the hub chilled stock out of the cold ages about 7.8x (engine/rules/temperature.ts) |
+| `ambientC` | Room temperature in the hub | 30 °C | 15–45 | a hub with no air-conditioning in Bhilai; a heat wave is 40 °C and more, a December day about 22 °C |
+| `coldRoomC` | Cold-room temperature | 4 °C | 2–20 | the catalogue's shelf lives for chilled items are taken to hold at 4 °C; a room running warm ages them by Q10 |
 | `rescueBoost` | Extra chance an item is bought at the rescue price | 0.5 | 0–2 | price response is not measured anywhere |
 | `onTimeMin` | On-time promise | 50 min | 20–180 | the build makes no promise; the HLD's 2-hour slot would always be met here (median order-to-door is about 24 min), so the promise is 50 minutes, where the baseline meets the HLD's 95% |
 | `stagingBags` | Staging shelves hold | 40 bags | 5–80 | HLD: about 40 bags; packing waits when full |
@@ -175,6 +180,12 @@ Cities, hubs, farms and demand clusters are frozen in `data/region.json` (made b
 | `itBlip` | Requests failing in a database failover | 0 | 0–1 | case C27: measured 2 failed calls in 14 s |
 | `coldDown` | Cold room down | 0 | 0–1 | case C10; set per hub |
 | `hubClosed` | Hub closed | 0 | 0–1 | case C13; nothing in the code sets a hub closed |
+| `householdMode` | Customers are households (agents) | 0 | 0–1 | off: customers are Poisson arrivals with no memory, as the HLD sizes them; on: households with pantries, habits, loyalty, churn and word of mouth (engine/sim/households.ts) |
+| `subShare` | Households on a subscription | 0.5 | 0–1 | exam A3: half the users order on demand, half subscribe; used in household mode |
+| `hhPenetration` | Share of households using us at the start | 0.25 | 0.05–0.9 | sets the market for word of mouth; not measured anywhere |
+| `bassP` | Word of mouth: joining on its own, a day | 0.0002 | 0–0.01 | Bass p; no Indian estimate found, so set where joining roughly balances leaving |
+| `bassQ` | Word of mouth: joining because neighbours use us, a day | 0.004 | 0–0.05 | Bass q; no Indian estimate found |
+| `churnMult` | Churn | 1 x | 0–10 | a multiplier on each household's weekly chance of leaving (mean 1.5% a week, Beta(1.5, 98.5)) |
 | `motherLeadDays` | Mother-hub lead time | 1 days | 0.5–5 | case C25; the code has no truck travel |
 
 ## Cause and effect
@@ -189,7 +200,7 @@ Where the brief, the spec and the code left a choice, or where I departed from t
 2. **Baseline demand is about 205 orders a hub a day, not the HLD's 300.** A hub in the code has 600 chilled units of shelf (4 bins × 150) and 9 of the 12 produce items are chilled. With one drop a day, a day's chilled stock plus its safety stock must fit those 600 units. At 300 orders a day it does not, and every chilled item's request is cut. So the baseline runs at the volume the code's shelves can carry, and the item mix leans to the staples (onion, potato, banana are ambient). This is a finding about the design, not a tuning trick: **the cold room, not the pickers or the agents, is what limits a hub.**
 3. **Baseline stock-outs after 10:00 are about 2% on a weekday and about 4% at the weekend** (target ≤ 2%). Three causes, all from the documents: 5% of farmers miss their drop (HLD p.16) and there is one drop a day, so an item whose lot does not come is out until tomorrow; items sell out in the evening by design, since safety stock covers 95% of days; and weekend demand is 1.35× a weekday's against the same cold room (decision 2). Cases C1 and C2 magnify exactly this.
 4. **Baseline wastage and spoilage are near zero.** The nightly request nets off what is on the shelf, and FEFO sells the oldest first, so stock turns within a day. Waste appears when demand falls (C15), when the cold room fails (C10), or when a bag comes back.
-5. **Cold-room ageing is 8×, not the spec's 4×.** At 4× a six-hour failure costs 18 hours of shelf life, which a hub that sells its stock within a day absorbs without one write-off. At 8× it costs 42 hours and the case shows what the spec expects.
+5. **Produce ages by temperature (Q10), which gives about 7.8× out of the cold, not the spec's 4×.** Respiration of produce roughly doubles per 10 °C; with Q10 = 2.2, a cold room at 4 °C and a hub at 30 °C, chilled stock out of the cold ages about 7.8× (`engine/rules/temperature.ts`). The model first used a plain 8× for the same reason: at 4× a six-hour failure costs 18 hours of shelf life, which a hub that sells its stock within a day absorbs without one write-off. A cold room running warm (C28) and a heat wave that ages ambient stock above 30 °C (C29) come from the same rule.
 6. **C7 is "pickers 4 → 1, and the one left at 40% speed".** With the assumed pick times, one picker at full speed, helped by batch picking, carries a 200-order day without the hub turning busy. That is itself worth saying in the demo: **batch picking makes a hub robust to losing pickers.** The case needs the slower picker to push the queue past 5.
 7. **C8 (batching off) is judged against C7**, because without a queue no batch would form in either run.
 8. **The on-time promise is 50 minutes**, not the HLD's 2-hour slot, which every order here would meet (median order-to-door is about 24 minutes).
@@ -206,6 +217,12 @@ Where the brief, the spec and the code left a choice, or where I departed from t
 19. **A batch refused at the scan because it expired is written off as expiry**, and only that batch is avoided; the code writes it off as "not found" and avoids the whole bin. Here the fresh batch beside it is really on the shelf, so the picker takes it.
 20. **A crate slot is taken when packing starts**, not when it ends, so two pickers never pack for the same free slot. A picker with a bag and no free slot waits (the code has no rule for a full staging shelf).
 21. **A payment is refused the moment the hold's ten minutes are up**, even if the 30-second sweeper has not passed yet, as in the code (`orders/service.py`, `hold_expired`).
+22. **Vehicles have a payload, a range and a cost** (`engine/rules/vehicles.ts`): an e-scooter (25 kg, 80 km), the exam's battery cart (50 kg, 40 km, Rs 40,000) and electric auto (300 kg, 70 km, Rs 2,00,000). A trip stops taking orders at the payload (the longest-waiting order always goes); a vehicle that cannot make its next round goes on charge. Up to 7 stops the route is the code's exact one; an auto's 25 stops are routed by nearest-neighbour and 2-opt.
+23. **The hub swaps batteries in 3 minutes by default.** On a plug alone an 80 km scooter runs flat by mid-afternoon, because an agent rides about 108 km a day; on-time delivery then falls from 97% to 67% (case C30). Swap stations are how delivery e-scooter fleets in India run.
+24. **Delivery cost counts the agent, the vehicle and the electricity**: pay at Rs 90 an hour on duty, the vehicle's price over its life plus upkeep spread over the 16 open hours, and kWh × Rs 7.02 (Chhattisgarh's EV tariff). At this model's small baskets (about 1.6 kg) that is about Rs 38 an order and Rs 23 a kg; the exam's 10.7 kg orders bring it to about Rs 2 a kg (the Sizing panel).
+25. **Electric autos cost more per kg here, not less** (C32): a 300 kg auto is cheap per kg only when it is full, and at 205 orders a hub a day it is not. Autos suit scheduled subscription rounds at the exam's scale; carts and scooters suit on-demand orders.
+26. **Households as agents are a switch, off by default** (`engine/sim/households.ts`), so every statistical result above stays as it was. On, each household keeps a pantry and shops when it runs low (or gets a subscription delivery twice a week), picks us or another shop by a logit, reacts to a failed shop with the published grocery shares, learns from each delivery, may leave (Beta-distributed weekly chance, raised when unhappy), and new ones join by Bass word of mouth. The household count is set so orders match the statistical model (about 205 a hub a day over a week at seed 42). Every coefficient is an assumption to be fitted to order logs.
+27. **The capacity in the Sizing panel is measured, not assumed:** for each station, the orders a day it could handle at the rate it is working in this run, kept at 85% busy. Shelves allow for safety stock and the request margin but not the item mix inside a zone, so the real cold-room limit (decision 2) is a little lower than the panel's.
 
 ## Known limits
 
@@ -215,11 +232,11 @@ Small things a fresh review found and that are left as they are:
 - A hub opened in the middle of a run is judged from the start of the report window, so its per-day figures read low on its first day.
 - Busy minutes can include a few minutes from before the report window if the hub was already busy when it began.
 - A case that changes a setting for every hub replaces a slider that was set for one hub only.
-- The 27 cases are tested for direction at seed 42. At other seeds C3, C7, C10 and C12 do not always move every expected metric, because their effect is small next to day-to-day chance.
+- The 32 cases are tested for direction at seed 42; C28-C32 were also checked at seeds 43 and 44 before their directions were written down. At other seeds C3, C7, C10 and C12 do not always move every expected metric, because their effect is small next to day-to-day chance.
 
 ## Not built
 
 - Packaged goods from the mother hub: the 16 groceries, replenishment, transfer orders, trucks (milestone M5). Case C25 is listed but has no effect yet. Hubs sell produce only, as Bhilai's hubs do in the code.
 - Live mode against a running backend, and the Python validation harness.
-- A dark theme, and online map tiles.
+- A dark theme, and online map tiles. Roads are not drawn: a road map would have to be bundled from OpenStreetMap to stay offline.
 - The 2-hour soak at 600×. The built app has a Playwright smoke test (`npx playwright test`) and was also checked by hand in a browser (see README).
