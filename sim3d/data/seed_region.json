@@ -1,0 +1,139 @@
+{
+ "_meta": {
+  "commit": "0a3211a",
+  "repository": "CSL559_CSD_Group_Project"
+ },
+ "city_bhilai": {
+  "source": "app/seed.py:30",
+  "value": {
+   "hub_radius_km": 3.0,
+   "lat": 21.1938,
+   "lng": 81.3509,
+   "name": "Bhilai",
+   "radius_km": 8.0,
+   "slug": "bhilai",
+   "tier": 2
+  }
+ },
+ "demand_clusters": {
+  "source": "scripts/generate_demand.py:40",
+  "value": [
+   {
+    "lat": 21.197,
+    "lng": 81.348,
+    "lookups": 40,
+    "name": "Around BH-01 Civic Centre",
+    "spread_km": 1.0
+   },
+   {
+    "lat": 21.16,
+    "lng": 81.338,
+    "lookups": 35,
+    "name": "Risali, no hub",
+    "spread_km": 0.5
+   },
+   {
+    "lat": 21.266,
+    "lng": 81.519,
+    "lookups": 12,
+    "name": "Kumhari, no hub",
+    "spread_km": 0.5
+   }
+  ]
+ },
+ "demo_farms": {
+  "source": "app/demo_supply.py:34",
+  "value": [
+   {
+    "lat": 21.105,
+    "lng": 81.42,
+    "name": "Patan Road Farm"
+   },
+   {
+    "lat": 21.118,
+    "lng": 81.381,
+    "name": "Utai Vegetable Growers"
+   },
+   {
+    "lat": 21.33,
+    "lng": 81.335,
+    "name": "Dhamdha Orchard"
+   },
+   {
+    "lat": 21.3,
+    "lng": 81.405,
+    "name": "Ahiwara Greens"
+   }
+  ]
+ },
+ "hubs": {
+  "source": "app/seed.py:107",
+  "value": [
+   {
+    "lat": 21.1938,
+    "lng": 81.3509,
+    "name": "BH-01 Civic Centre"
+   },
+   {
+    "lat": 21.209,
+    "lng": 81.326,
+    "name": "BH-02 Nehru Nagar"
+   },
+   {
+    "lat": 21.1904,
+    "lng": 81.2849,
+    "name": "BH-03 Durg"
+   },
+   {
+    "lat": 21.24,
+    "lng": 81.317,
+    "name": "BH-04 IIT Bhilai"
+   }
+  ]
+ },
+ "preset_places": {
+  "source": "mobile/src/features/location/presetAreas.ts:13-22",
+  "value": [
+   {
+    "lat": 21.2444,
+    "lng": 81.3176,
+    "name": "IIT Bhilai"
+   },
+   {
+    "lat": 21.1938,
+    "lng": 81.3509,
+    "name": "Civic Centre"
+   },
+   {
+    "lat": 21.207,
+    "lng": 81.344,
+    "name": "Supela"
+   },
+   {
+    "lat": 21.209,
+    "lng": 81.326,
+    "name": "Nehru Nagar"
+   },
+   {
+    "lat": 21.219,
+    "lng": 81.318,
+    "name": "Smriti Nagar"
+   },
+   {
+    "lat": 21.165,
+    "lng": 81.34,
+    "name": "Risali"
+   },
+   {
+    "lat": 21.1904,
+    "lng": 81.2849,
+    "name": "Durg Station Road"
+   },
+   {
+    "lat": 21.266,
+    "lng": 81.519,
+    "name": "Kumhari"
+   }
+  ]
+ }
+}

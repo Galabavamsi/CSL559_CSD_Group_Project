@@ -1,0 +1,379 @@
+{
+ "_meta": {
+  "commit": "0a3211a",
+  "repository": "CSL559_CSD_Group_Project"
+ },
+ "groceries": {
+  "case_source": "app/seed.py:71",
+  "source": "app/seed.py:43",
+  "value": [
+   {
+    "case_size": 12,
+    "category": "Milk",
+    "name": "Toned milk 500 ml",
+    "price": 28,
+    "shelf_life_days": 3,
+    "storage": "chilled"
+   },
+   {
+    "case_size": 12,
+    "category": "Curd",
+    "name": "Curd 400 g",
+    "price": 35,
+    "shelf_life_days": 7,
+    "storage": "chilled"
+   },
+   {
+    "case_size": 10,
+    "category": "Paneer",
+    "name": "Paneer 200 g",
+    "price": 90,
+    "shelf_life_days": 10,
+    "storage": "chilled"
+   },
+   {
+    "case_size": 10,
+    "category": "Bakery",
+    "name": "White bread 400 g",
+    "price": 45,
+    "shelf_life_days": 4,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 6,
+    "category": "Eggs",
+    "name": "Eggs (pack of 6)",
+    "price": 60,
+    "shelf_life_days": 14,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 6,
+    "category": "Fruits",
+    "name": "Bananas (6 pcs)",
+    "price": 40,
+    "shelf_life_days": 4,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 10,
+    "category": "Rice",
+    "name": "Basmati rice 1 kg",
+    "price": 140,
+    "shelf_life_days": 365,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 4,
+    "category": "Flour",
+    "name": "Wheat atta 5 kg",
+    "price": 245,
+    "shelf_life_days": 120,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 10,
+    "category": "Sugar",
+    "name": "Sugar 1 kg",
+    "price": 48,
+    "shelf_life_days": 365,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 12,
+    "category": "Beverages",
+    "name": "Tea 250 g",
+    "price": 130,
+    "shelf_life_days": 365,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 12,
+    "category": "Noodles",
+    "name": "Instant noodles (pack of 4)",
+    "price": 56,
+    "shelf_life_days": 240,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 24,
+    "category": "Chips",
+    "name": "Potato chips 90 g",
+    "price": 30,
+    "shelf_life_days": 120,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 12,
+    "category": "Oil",
+    "name": "Sunflower oil 1 L",
+    "price": 155,
+    "shelf_life_days": 270,
+    "storage": "ambient"
+   },
+   {
+    "case_size": 6,
+    "category": "Frozen",
+    "name": "Vanilla ice cream 500 ml",
+    "price": 120,
+    "shelf_life_days": 180,
+    "storage": "frozen"
+   },
+   {
+    "case_size": 10,
+    "category": "Frozen",
+    "name": "Frozen green peas 500 g",
+    "price": 95,
+    "shelf_life_days": 270,
+    "storage": "frozen"
+   },
+   {
+    "case_size": 12,
+    "category": "Personal care",
+    "name": "Bath soap (pack of 3)",
+    "price": 99,
+    "shelf_life_days": 730,
+    "storage": "ambient"
+   }
+  ]
+ },
+ "produce": {
+  "lot_source": "app/demo_supply.py:50",
+  "source": "app/seed.py:83",
+  "value": [
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "A",
+     "kg": 12,
+     "rejected_kg": 0.5
+    },
+    "family": "vegetables",
+    "name": "Tomato",
+    "shelf_life_days": 5,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 500,
+      "label": "500 g",
+      "price": 24
+     },
+     {
+      "grams": 1000,
+      "label": "1 kg",
+      "price": 45
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 1,
+     "grade": "A",
+     "kg": 15,
+     "rejected_kg": 0.3
+    },
+    "family": "vegetables",
+    "name": "Onion",
+    "shelf_life_days": 30,
+    "storage": "ambient",
+    "units": [
+     {
+      "grams": 1000,
+      "label": "1 kg",
+      "price": 38
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 2,
+     "grade": "A",
+     "kg": 15,
+     "rejected_kg": 0.4
+    },
+    "family": "vegetables",
+    "name": "Potato",
+    "shelf_life_days": 30,
+    "storage": "ambient",
+    "units": [
+     {
+      "grams": 1000,
+      "label": "1 kg",
+      "price": 32
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "A",
+     "kg": 8,
+     "rejected_kg": 0.2
+    },
+    "family": "vegetables",
+    "name": "Carrot",
+    "shelf_life_days": 10,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 500,
+      "label": "500 g",
+      "price": 30
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "B",
+     "kg": 9,
+     "rejected_kg": 0.5
+    },
+    "family": "vegetables",
+    "name": "Cauliflower",
+    "shelf_life_days": 5,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 500,
+      "label": "1 piece (400-600 g)",
+      "price": 35
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "A",
+     "kg": 4,
+     "rejected_kg": 0.1
+    },
+    "family": "vegetables",
+    "name": "Okra",
+    "shelf_life_days": 4,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 250,
+      "label": "250 g",
+      "price": 20
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "A",
+     "kg": 6,
+     "rejected_kg": 0.2
+    },
+    "family": "vegetables",
+    "name": "Brinjal",
+    "shelf_life_days": 6,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 500,
+      "label": "500 g",
+      "price": 28
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "A",
+     "kg": 2,
+     "rejected_kg": 0.0
+    },
+    "family": "vegetables",
+    "name": "Green chilli",
+    "shelf_life_days": 7,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 100,
+      "label": "100 g",
+      "price": 12
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 1,
+     "grade": "A",
+     "kg": 4,
+     "rejected_kg": 0.1
+    },
+    "family": "leafy",
+    "name": "Spinach",
+    "shelf_life_days": 2,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 250,
+      "label": "250 g",
+      "price": 22
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "A",
+     "kg": 2,
+     "rejected_kg": 0.0
+    },
+    "family": "herbs",
+    "name": "Coriander",
+    "shelf_life_days": 3,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 100,
+      "label": "1 bunch (about 100 g)",
+      "price": 15
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "A",
+     "kg": 9,
+     "rejected_kg": 0.6
+    },
+    "family": "fruits",
+    "name": "Banana",
+    "shelf_life_days": 5,
+    "storage": "ambient",
+    "units": [
+     {
+      "grams": 600,
+      "label": "6 pieces (about 600 g)",
+      "price": 42
+     }
+    ]
+   },
+   {
+    "demo_lot": {
+     "days_since_harvest": 0,
+     "grade": "B",
+     "kg": 6,
+     "rejected_kg": 0.3
+    },
+    "family": "fruits",
+    "name": "Guava",
+    "shelf_life_days": 5,
+    "storage": "chilled",
+    "units": [
+     {
+      "grams": 500,
+      "label": "500 g",
+      "price": 48
+     }
+    ]
+   }
+  ]
+ }
+}

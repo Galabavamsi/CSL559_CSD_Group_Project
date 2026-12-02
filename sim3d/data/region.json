@@ -1,0 +1,1690 @@
+{
+ "_meta": {
+  "made_by": "tools/make_region.ts",
+  "world_seed": 42,
+  "note": "Frozen. Values not from the team repository are ASSUMPTIONS (SIM_SPEC 7)."
+ },
+ "cities": [
+  {
+   "slug": "durg",
+   "name": "Durg",
+   "lat": 21.1904,
+   "lng": 81.2849,
+   "radiusKm": 5,
+   "hubRadiusKm": 3,
+   "note": "ASSUMPTION radius. Centre from the code's hub BH-03 (app/seed.py:110). The code treats Durg as part of Bhilai."
+  },
+  {
+   "slug": "bhilai",
+   "name": "Bhilai",
+   "lat": 21.1938,
+   "lng": 81.3509,
+   "radiusKm": 8,
+   "hubRadiusKm": 3,
+   "note": "app/seed.py:32"
+  },
+  {
+   "slug": "raipur",
+   "name": "Raipur",
+   "lat": 21.2514,
+   "lng": 81.6296,
+   "radiusKm": 10,
+   "hubRadiusKm": 3,
+   "note": "ASSUMPTION radius. Centre from tests/test_open_hub.py:19. The code refuses hubs here as outside_city."
+  }
+ ],
+ "hubs": [
+  {
+   "id": 1,
+   "code": "BH-01",
+   "name": "BH-01 Civic Centre",
+   "city": "bhilai",
+   "lat": 21.1938,
+   "lng": 81.3509,
+   "radiusKm": 3,
+   "source": "app/seed.py:107 (+0)"
+  },
+  {
+   "id": 2,
+   "code": "BH-02",
+   "name": "BH-02 Nehru Nagar",
+   "city": "bhilai",
+   "lat": 21.209,
+   "lng": 81.326,
+   "radiusKm": 3,
+   "source": "app/seed.py:107 (+1)"
+  },
+  {
+   "id": 3,
+   "code": "BH-03",
+   "name": "BH-03 Durg",
+   "city": "durg",
+   "lat": 21.1904,
+   "lng": 81.2849,
+   "radiusKm": 3,
+   "source": "app/seed.py:107 (+2)"
+  },
+  {
+   "id": 4,
+   "code": "BH-04",
+   "name": "BH-04 IIT Bhilai",
+   "city": "bhilai",
+   "lat": 21.24,
+   "lng": 81.317,
+   "radiusKm": 3,
+   "source": "app/seed.py:107 (+3)"
+  },
+  {
+   "id": 5,
+   "code": "RP-01",
+   "name": "RP-01 Raipur North-east",
+   "city": "raipur",
+   "lat": 21.26117,
+   "lng": 81.6434,
+   "radiusKm": 3,
+   "source": "placed by suggest_sites on Raipur demand, world seed 42; covers 3574 of 7900 sample lookups"
+  },
+  {
+   "id": 6,
+   "code": "RP-02",
+   "name": "RP-02 Raipur South-west",
+   "city": "raipur",
+   "lat": 21.22899,
+   "lng": 81.60892,
+   "radiusKm": 3,
+   "source": "placed by suggest_sites on Raipur demand, world seed 42; covers 2191 of 7900 sample lookups"
+  },
+  {
+   "id": 7,
+   "code": "RP-03",
+   "name": "RP-03 Raipur East",
+   "city": "raipur",
+   "lat": 21.23941,
+   "lng": 81.66521,
+   "radiusKm": 3,
+   "source": "placed by suggest_sites on Raipur demand, world seed 42; covers 1160 of 7900 sample lookups"
+  }
+ ],
+ "mother_hub": {
+  "name": "Mother hub, Kumhari",
+  "lat": 21.266,
+  "lng": 81.519,
+  "note": "ASSUMPTION (SIM_SPEC 7.2): on the NH-53 corridor between Bhilai and Raipur"
+ },
+ "nh53": [
+  [
+   21.1904,
+   81.2849
+  ],
+  [
+   21.1938,
+   81.3509
+  ],
+  [
+   21.213,
+   81.43
+  ],
+  [
+   21.266,
+   81.519
+  ],
+  [
+   21.258,
+   81.58
+  ],
+  [
+   21.2514,
+   81.6296
+  ]
+ ],
+ "clusters": [
+  {
+   "name": "Civic Centre",
+   "city": "bhilai",
+   "lat": 21.197,
+   "lng": 81.348,
+   "spreadKm": 1,
+   "lookups": 190,
+   "source": "scripts/generate_demand.py:39"
+  },
+  {
+   "name": "Supela",
+   "city": "bhilai",
+   "lat": 21.207,
+   "lng": 81.344,
+   "spreadKm": 0.6,
+   "lookups": 110,
+   "source": "presetAreas.ts:16"
+  },
+  {
+   "name": "Nehru Nagar",
+   "city": "bhilai",
+   "lat": 21.209,
+   "lng": 81.326,
+   "spreadKm": 0.7,
+   "lookups": 110,
+   "source": "presetAreas.ts:17"
+  },
+  {
+   "name": "Smriti Nagar",
+   "city": "bhilai",
+   "lat": 21.219,
+   "lng": 81.318,
+   "spreadKm": 0.6,
+   "lookups": 80,
+   "source": "presetAreas.ts:18"
+  },
+  {
+   "name": "IIT Bhilai",
+   "city": "bhilai",
+   "lat": 21.2444,
+   "lng": 81.3176,
+   "spreadKm": 0.6,
+   "lookups": 230,
+   "source": "presetAreas.ts:15"
+  },
+  {
+   "name": "Durg Station Road",
+   "city": "durg",
+   "lat": 21.1904,
+   "lng": 81.2849,
+   "spreadKm": 1,
+   "lookups": 240,
+   "source": "presetAreas.ts:20"
+  },
+  {
+   "name": "Risali",
+   "city": "bhilai",
+   "lat": 21.16,
+   "lng": 81.338,
+   "spreadKm": 0.5,
+   "lookups": 60,
+   "source": "scripts/generate_demand.py:40 (no hub)"
+  },
+  {
+   "name": "Kumhari",
+   "city": "bhilai",
+   "lat": 21.266,
+   "lng": 81.519,
+   "spreadKm": 0.5,
+   "lookups": 20,
+   "source": "scripts/generate_demand.py:41 (no hub)"
+  },
+  {
+   "name": "Raipur Central",
+   "city": "raipur",
+   "lat": 21.2514,
+   "lng": 81.6296,
+   "spreadKm": 1.5,
+   "lookups": 240,
+   "source": "ASSUMPTION"
+  },
+  {
+   "name": "Raipur North",
+   "city": "raipur",
+   "lat": 21.283,
+   "lng": 81.64,
+   "spreadKm": 1,
+   "lookups": 190,
+   "source": "ASSUMPTION"
+  },
+  {
+   "name": "Raipur East",
+   "city": "raipur",
+   "lat": 21.245,
+   "lng": 81.668,
+   "spreadKm": 1,
+   "lookups": 180,
+   "source": "ASSUMPTION"
+  },
+  {
+   "name": "Raipur South-west",
+   "city": "raipur",
+   "lat": 21.222,
+   "lng": 81.6,
+   "spreadKm": 1,
+   "lookups": 180,
+   "source": "ASSUMPTION"
+  }
+ ],
+ "farms": [
+  {
+   "id": 1,
+   "name": "Patan Road Farm",
+   "lat": 21.105,
+   "lng": 81.42,
+   "demo": true,
+   "source": "app/demo_supply.py:34",
+   "items": [
+    "Tomato",
+    "Onion",
+    "Potato",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Utai Vegetable Growers",
+   "lat": 21.118,
+   "lng": 81.381,
+   "demo": true,
+   "source": "app/demo_supply.py:34",
+   "items": [
+    "Cauliflower",
+    "Okra",
+    "Brinjal",
+    "Green chilli",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Dhamdha Orchard",
+   "lat": 21.33,
+   "lng": 81.335,
+   "demo": true,
+   "source": "app/demo_supply.py:34",
+   "items": [
+    "Banana",
+    "Guava",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Ahiwara Greens",
+   "lat": 21.3,
+   "lng": 81.405,
+   "demo": true,
+   "source": "app/demo_supply.py:34",
+   "items": [
+    "Spinach",
+    "Coriander",
+    "Green chilli",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Farm F-005",
+   "lat": 21.28102,
+   "lng": 81.40886,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Tomato",
+    "Okra"
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Farm F-006",
+   "lat": 21.16545,
+   "lng": 81.71847,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Banana",
+    "Okra",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Farm F-007",
+   "lat": 21.27937,
+   "lng": 81.3436,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Cauliflower",
+    "Onion"
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Farm F-008",
+   "lat": 21.15261,
+   "lng": 81.18133,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Banana",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Farm F-009",
+   "lat": 21.2807,
+   "lng": 81.3088,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Farm F-010",
+   "lat": 21.42914,
+   "lng": 81.36181,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Tomato",
+    "Okra",
+    "Cauliflower"
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Farm F-011",
+   "lat": 21.39733,
+   "lng": 81.61019,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Tomato",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Farm F-012",
+   "lat": 21.18595,
+   "lng": 81.16623,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Banana",
+    "Coriander"
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Farm F-013",
+   "lat": 21.08222,
+   "lng": 81.04159,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Spinach",
+    "Onion",
+    "Banana"
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Farm F-014",
+   "lat": 21.40499,
+   "lng": 81.56017,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Onion",
+    "Cauliflower",
+    "Coriander",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Farm F-015",
+   "lat": 21.01346,
+   "lng": 81.77131,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Banana"
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Farm F-016",
+   "lat": 21.15112,
+   "lng": 81.58805,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Tomato",
+    "Cauliflower",
+    "Potato"
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Farm F-017",
+   "lat": 21.11089,
+   "lng": 81.76246,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Tomato",
+    "Okra",
+    "Guava",
+    "Green chilli"
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Farm F-018",
+   "lat": 21.04295,
+   "lng": 81.72284,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Onion",
+    "Carrot",
+    "Green chilli",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Farm F-019",
+   "lat": 20.98323,
+   "lng": 81.20472,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Tomato",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Farm F-020",
+   "lat": 21.11306,
+   "lng": 81.72086,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Onion",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Farm F-021",
+   "lat": 21.09676,
+   "lng": 81.49179,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Carrot",
+    "Spinach",
+    "Okra"
+   ]
+  },
+  {
+   "id": 22,
+   "name": "Farm F-022",
+   "lat": 21.34701,
+   "lng": 81.49251,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Onion",
+    "Spinach",
+    "Banana"
+   ]
+  },
+  {
+   "id": 23,
+   "name": "Farm F-023",
+   "lat": 21.2054,
+   "lng": 81.52475,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Potato",
+    "Banana"
+   ]
+  },
+  {
+   "id": 24,
+   "name": "Farm F-024",
+   "lat": 21.2579,
+   "lng": 81.20458,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Cauliflower",
+    "Spinach",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Farm F-025",
+   "lat": 21.01354,
+   "lng": 81.81805,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Onion"
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Farm F-026",
+   "lat": 21.35811,
+   "lng": 81.59672,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Okra",
+    "Coriander",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Farm F-027",
+   "lat": 21.34916,
+   "lng": 81.29971,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Guava",
+    "Tomato",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 28,
+   "name": "Farm F-028",
+   "lat": 21.31112,
+   "lng": 81.17784,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Banana",
+    "Tomato",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 29,
+   "name": "Farm F-029",
+   "lat": 21.0939,
+   "lng": 81.15966,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Potato",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 30,
+   "name": "Farm F-030",
+   "lat": 21.0509,
+   "lng": 81.45549,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Onion",
+    "Green chilli",
+    "Coriander",
+    "Banana"
+   ]
+  },
+  {
+   "id": 31,
+   "name": "Farm F-031",
+   "lat": 21.26859,
+   "lng": 81.3017,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Onion"
+   ]
+  },
+  {
+   "id": 32,
+   "name": "Farm F-032",
+   "lat": 21.19564,
+   "lng": 81.18764,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Banana",
+    "Potato",
+    "Spinach",
+    "Onion"
+   ]
+  },
+  {
+   "id": 33,
+   "name": "Farm F-033",
+   "lat": 21.23018,
+   "lng": 81.51082,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Green chilli",
+    "Potato",
+    "Guava"
+   ]
+  },
+  {
+   "id": 34,
+   "name": "Farm F-034",
+   "lat": 21.24302,
+   "lng": 81.73649,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Guava",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 35,
+   "name": "Farm F-035",
+   "lat": 21.33557,
+   "lng": 81.7473,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Banana",
+    "Green chilli",
+    "Guava"
+   ]
+  },
+  {
+   "id": 36,
+   "name": "Farm F-036",
+   "lat": 21.01408,
+   "lng": 81.48441,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 37,
+   "name": "Farm F-037",
+   "lat": 21.25681,
+   "lng": 81.47863,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Brinjal",
+    "Guava"
+   ]
+  },
+  {
+   "id": 38,
+   "name": "Farm F-038",
+   "lat": 21.25996,
+   "lng": 81.29145,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Brinjal",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 39,
+   "name": "Farm F-039",
+   "lat": 21.31089,
+   "lng": 81.80452,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Guava",
+    "Tomato",
+    "Green chilli"
+   ]
+  },
+  {
+   "id": 40,
+   "name": "Farm F-040",
+   "lat": 21.18004,
+   "lng": 81.87276,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 41,
+   "name": "Farm F-041",
+   "lat": 21.10287,
+   "lng": 81.37421,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Banana"
+   ]
+  },
+  {
+   "id": 42,
+   "name": "Farm F-042",
+   "lat": 21.36226,
+   "lng": 81.51851,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Carrot",
+    "Potato"
+   ]
+  },
+  {
+   "id": 43,
+   "name": "Farm F-043",
+   "lat": 21.03192,
+   "lng": 81.29354,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Carrot",
+    "Okra",
+    "Banana"
+   ]
+  },
+  {
+   "id": 44,
+   "name": "Farm F-044",
+   "lat": 21.15225,
+   "lng": 81.76096,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 45,
+   "name": "Farm F-045",
+   "lat": 21.13825,
+   "lng": 81.89878,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Onion"
+   ]
+  },
+  {
+   "id": 46,
+   "name": "Farm F-046",
+   "lat": 21.04975,
+   "lng": 81.84737,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Okra"
+   ]
+  },
+  {
+   "id": 47,
+   "name": "Farm F-047",
+   "lat": 21.37341,
+   "lng": 81.47669,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Spinach",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 48,
+   "name": "Farm F-048",
+   "lat": 21.16124,
+   "lng": 81.21643,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Banana"
+   ]
+  },
+  {
+   "id": 49,
+   "name": "Farm F-049",
+   "lat": 21.17299,
+   "lng": 81.79403,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Banana",
+    "Green chilli",
+    "Okra"
+   ]
+  },
+  {
+   "id": 50,
+   "name": "Farm F-050",
+   "lat": 21.12481,
+   "lng": 81.39751,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Onion",
+    "Green chilli",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 51,
+   "name": "Farm F-051",
+   "lat": 21.12885,
+   "lng": 81.48278,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 52,
+   "name": "Farm F-052",
+   "lat": 21.32444,
+   "lng": 81.16322,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Guava",
+    "Brinjal",
+    "Potato"
+   ]
+  },
+  {
+   "id": 53,
+   "name": "Farm F-053",
+   "lat": 21.14623,
+   "lng": 81.7787,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Brinjal",
+    "Cauliflower",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 54,
+   "name": "Farm F-054",
+   "lat": 21.46255,
+   "lng": 81.50185,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Banana"
+   ]
+  },
+  {
+   "id": 55,
+   "name": "Farm F-055",
+   "lat": 20.9779,
+   "lng": 81.36197,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Cauliflower",
+    "Banana"
+   ]
+  },
+  {
+   "id": 56,
+   "name": "Farm F-056",
+   "lat": 21.4246,
+   "lng": 81.43151,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Carrot",
+    "Guava",
+    "Onion"
+   ]
+  },
+  {
+   "id": 57,
+   "name": "Farm F-057",
+   "lat": 21.11722,
+   "lng": 81.14118,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Potato",
+    "Banana"
+   ]
+  },
+  {
+   "id": 58,
+   "name": "Farm F-058",
+   "lat": 21.26611,
+   "lng": 81.86108,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Tomato",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 59,
+   "name": "Farm F-059",
+   "lat": 21.09904,
+   "lng": 81.72621,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Green chilli"
+   ]
+  },
+  {
+   "id": 60,
+   "name": "Farm F-060",
+   "lat": 21.40183,
+   "lng": 81.39063,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Potato"
+   ]
+  },
+  {
+   "id": 61,
+   "name": "Farm F-061",
+   "lat": 21.2843,
+   "lng": 81.32955,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Onion",
+    "Green chilli"
+   ]
+  },
+  {
+   "id": 62,
+   "name": "Farm F-062",
+   "lat": 21.25687,
+   "lng": 81.45425,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Banana",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 63,
+   "name": "Farm F-063",
+   "lat": 20.97939,
+   "lng": 81.22047,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Spinach",
+    "Cauliflower"
+   ]
+  },
+  {
+   "id": 64,
+   "name": "Farm F-064",
+   "lat": 21.07697,
+   "lng": 81.79434,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Banana",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 65,
+   "name": "Farm F-065",
+   "lat": 21.37198,
+   "lng": 81.20977,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Coriander",
+    "Banana"
+   ]
+  },
+  {
+   "id": 66,
+   "name": "Farm F-066",
+   "lat": 21.03489,
+   "lng": 81.55545,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Banana",
+    "Onion",
+    "Cauliflower"
+   ]
+  },
+  {
+   "id": 67,
+   "name": "Farm F-067",
+   "lat": 21.09266,
+   "lng": 81.51012,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Green chilli",
+    "Onion",
+    "Guava"
+   ]
+  },
+  {
+   "id": 68,
+   "name": "Farm F-068",
+   "lat": 21.00212,
+   "lng": 81.81879,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Onion",
+    "Cauliflower"
+   ]
+  },
+  {
+   "id": 69,
+   "name": "Farm F-069",
+   "lat": 21.32108,
+   "lng": 81.27422,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Banana",
+    "Okra"
+   ]
+  },
+  {
+   "id": 70,
+   "name": "Farm F-070",
+   "lat": 21.05204,
+   "lng": 81.25622,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Tomato",
+    "Banana",
+    "Guava",
+    "Coriander"
+   ]
+  },
+  {
+   "id": 71,
+   "name": "Farm F-071",
+   "lat": 21.49515,
+   "lng": 81.78396,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Potato",
+    "Guava",
+    "Tomato",
+    "Okra"
+   ]
+  },
+  {
+   "id": 72,
+   "name": "Farm F-072",
+   "lat": 21.19107,
+   "lng": 81.52635,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Carrot",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 73,
+   "name": "Farm F-073",
+   "lat": 21.09701,
+   "lng": 81.73835,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Tomato",
+    "Onion"
+   ]
+  },
+  {
+   "id": 74,
+   "name": "Farm F-074",
+   "lat": 21.08788,
+   "lng": 81.8159,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 75,
+   "name": "Farm F-075",
+   "lat": 21.39397,
+   "lng": 81.42702,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Potato",
+    "Okra",
+    "Coriander",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 76,
+   "name": "Farm F-076",
+   "lat": 21.40128,
+   "lng": 81.53714,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 77,
+   "name": "Farm F-077",
+   "lat": 21.28945,
+   "lng": 81.35176,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Okra",
+    "Coriander",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 78,
+   "name": "Farm F-078",
+   "lat": 21.16069,
+   "lng": 81.57012,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Cauliflower",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 79,
+   "name": "Farm F-079",
+   "lat": 21.2671,
+   "lng": 81.86074,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Potato",
+    "Guava",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 80,
+   "name": "Farm F-080",
+   "lat": 21.32073,
+   "lng": 81.45535,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Potato",
+    "Brinjal",
+    "Spinach",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 81,
+   "name": "Farm F-081",
+   "lat": 21.10751,
+   "lng": 81.2985,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Coriander",
+    "Cauliflower",
+    "Potato"
+   ]
+  },
+  {
+   "id": 82,
+   "name": "Farm F-082",
+   "lat": 21.06441,
+   "lng": 81.51949,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Tomato",
+    "Green chilli",
+    "Potato"
+   ]
+  },
+  {
+   "id": 83,
+   "name": "Farm F-083",
+   "lat": 21.06303,
+   "lng": 81.4079,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Onion"
+   ]
+  },
+  {
+   "id": 84,
+   "name": "Farm F-084",
+   "lat": 21.18379,
+   "lng": 81.22221,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Potato",
+    "Spinach"
+   ]
+  },
+  {
+   "id": 85,
+   "name": "Farm F-085",
+   "lat": 21.5066,
+   "lng": 81.62176,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Onion",
+    "Guava"
+   ]
+  },
+  {
+   "id": 86,
+   "name": "Farm F-086",
+   "lat": 21.37982,
+   "lng": 81.86902,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Onion",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 87,
+   "name": "Farm F-087",
+   "lat": 21.48582,
+   "lng": 81.63501,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Brinjal",
+    "Banana"
+   ]
+  },
+  {
+   "id": 88,
+   "name": "Farm F-088",
+   "lat": 20.99378,
+   "lng": 81.16685,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Guava"
+   ]
+  },
+  {
+   "id": 89,
+   "name": "Farm F-089",
+   "lat": 21.21213,
+   "lng": 81.75399,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Coriander",
+    "Okra",
+    "Potato"
+   ]
+  },
+  {
+   "id": 90,
+   "name": "Farm F-090",
+   "lat": 21.04883,
+   "lng": 81.70391,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Tomato",
+    "Okra",
+    "Banana",
+    "Cauliflower"
+   ]
+  },
+  {
+   "id": 91,
+   "name": "Farm F-091",
+   "lat": 20.98869,
+   "lng": 81.4763,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Onion",
+    "Carrot",
+    "Potato"
+   ]
+  },
+  {
+   "id": 92,
+   "name": "Farm F-092",
+   "lat": 21.32724,
+   "lng": 81.34379,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Guava",
+    "Onion"
+   ]
+  },
+  {
+   "id": 93,
+   "name": "Farm F-093",
+   "lat": 20.96646,
+   "lng": 81.68039,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Green chilli",
+    "Brinjal",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 94,
+   "name": "Farm F-094",
+   "lat": 21.42945,
+   "lng": 81.29442,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Spinach",
+    "Carrot",
+    "Tomato",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 95,
+   "name": "Farm F-095",
+   "lat": 21.28126,
+   "lng": 81.35333,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Potato",
+    "Okra",
+    "Coriander",
+    "Brinjal"
+   ]
+  },
+  {
+   "id": 96,
+   "name": "Farm F-096",
+   "lat": 21.07628,
+   "lng": 81.73763,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Brinjal",
+    "Cauliflower",
+    "Guava"
+   ]
+  },
+  {
+   "id": 97,
+   "name": "Farm F-097",
+   "lat": 21.06992,
+   "lng": 81.74987,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Guava",
+    "Cauliflower"
+   ]
+  },
+  {
+   "id": 98,
+   "name": "Farm F-098",
+   "lat": 20.9608,
+   "lng": 81.37983,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Okra",
+    "Cauliflower",
+    "Tomato",
+    "Green chilli"
+   ]
+  },
+  {
+   "id": 99,
+   "name": "Farm F-099",
+   "lat": 21.26251,
+   "lng": 81.74589,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Guava",
+    "Brinjal",
+    "Potato"
+   ]
+  },
+  {
+   "id": 100,
+   "name": "Farm F-100",
+   "lat": 21.12798,
+   "lng": 81.68148,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Brinjal",
+    "Spinach",
+    "Green chilli",
+    "Okra"
+   ]
+  },
+  {
+   "id": 101,
+   "name": "Farm F-101",
+   "lat": 21.37466,
+   "lng": 81.19128,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Coriander",
+    "Guava",
+    "Carrot"
+   ]
+  },
+  {
+   "id": 102,
+   "name": "Farm F-102",
+   "lat": 21.24712,
+   "lng": 81.52319,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Cauliflower",
+    "Potato"
+   ]
+  },
+  {
+   "id": 103,
+   "name": "Farm F-103",
+   "lat": 21.1105,
+   "lng": 81.68921,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Green chilli",
+    "Tomato"
+   ]
+  },
+  {
+   "id": 104,
+   "name": "Farm F-104",
+   "lat": 21.11238,
+   "lng": 81.57329,
+   "demo": false,
+   "source": "ASSUMPTION",
+   "items": [
+    "Carrot",
+    "Potato"
+   ]
+  }
+ ],
+ "preset_places": [
+  {
+   "lat": 21.2444,
+   "lng": 81.3176,
+   "name": "IIT Bhilai"
+  },
+  {
+   "lat": 21.1938,
+   "lng": 81.3509,
+   "name": "Civic Centre"
+  },
+  {
+   "lat": 21.207,
+   "lng": 81.344,
+   "name": "Supela"
+  },
+  {
+   "lat": 21.209,
+   "lng": 81.326,
+   "name": "Nehru Nagar"
+  },
+  {
+   "lat": 21.219,
+   "lng": 81.318,
+   "name": "Smriti Nagar"
+  },
+  {
+   "lat": 21.165,
+   "lng": 81.34,
+   "name": "Risali"
+  },
+  {
+   "lat": 21.1904,
+   "lng": 81.2849,
+   "name": "Durg Station Road"
+  },
+  {
+   "lat": 21.266,
+   "lng": 81.519,
+   "name": "Kumhari"
+  }
+ ],
+ "zone_cells": [
+  {
+   "hub": "BH-01",
+   "cells": 209
+  },
+  {
+   "hub": "BH-02",
+   "cells": 159
+  },
+  {
+   "hub": "BH-03",
+   "cells": 247
+  },
+  {
+   "hub": "BH-04",
+   "cells": 220
+  },
+  {
+   "hub": "RP-01",
+   "cells": 205
+  },
+  {
+   "hub": "RP-02",
+   "cells": 247
+  },
+  {
+   "hub": "RP-03",
+   "cells": 215
+  }
+ ]
+}

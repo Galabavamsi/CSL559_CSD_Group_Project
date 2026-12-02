@@ -1,0 +1,350 @@
+{
+ "AGENT_SELF_SIGNUP": {
+  "source": "app/config.py:168",
+  "value": false
+ },
+ "ATP_CACHE_SECONDS": {
+  "source": "app/config.py:72",
+  "value": 2.0
+ },
+ "BACKGROUND_JOBS": {
+  "source": "app/config.py:69",
+  "value": true
+ },
+ "BATCH_PICK_BACKLOG": {
+  "source": "app/config.py:111",
+  "value": 4
+ },
+ "BATCH_SIZE": {
+  "source": "app/config.py:112",
+  "value": 3
+ },
+ "BIN_CAPACITY": {
+  "source": "app/modules/serviceability/service.py:25",
+  "value": {
+   "ambient": 200,
+   "chilled": 150,
+   "frozen": 100
+  }
+ },
+ "BUSY_BACKLOG_THRESHOLD": {
+  "source": "app/config.py:102",
+  "value": 5
+ },
+ "BUSY_PENALTY_MINUTES": {
+  "source": "app/config.py:223",
+  "value": 5
+ },
+ "BUSY_RADIUS_FACTOR": {
+  "source": "app/config.py:213",
+  "value": 0.7
+ },
+ "COUNT_AUTO_APPROVE_VALUE": {
+  "source": "app/config.py:75",
+  "value": 500.0
+ },
+ "COVER_DAYS": {
+  "source": "app/config.py:84",
+  "value": 3.0
+ },
+ "DB_POOL_OVERFLOW": {
+  "source": "app/config.py:52",
+  "value": 40
+ },
+ "DB_POOL_SIZE": {
+  "source": "app/config.py:51",
+  "value": 10
+ },
+ "DB_SECRET_CACHE_SECONDS": {
+  "source": "app/config.py:28",
+  "value": 300.0
+ },
+ "DELIVERY_CHECK_SECONDS": {
+  "source": "app/config.py:165",
+  "value": 30.0
+ },
+ "DEMO_AUTOPACK": {
+  "source": "app/config.py:173",
+  "value": false
+ },
+ "DEMO_AUTOPACK_CHECK_SECONDS": {
+  "source": "app/config.py:175",
+  "value": 10.0
+ },
+ "DEMO_AUTOPACK_SECONDS": {
+  "source": "app/config.py:174",
+  "value": 45.0
+ },
+ "DEMO_HISTORY_ON_RESET": {
+  "source": "app/config.py:63",
+  "value": false
+ },
+ "DEMO_HUBS": {
+  "source": "app/config.py:143",
+  "value": false
+ },
+ "DEMO_PRODUCE": {
+  "source": "app/config.py:153",
+  "value": false
+ },
+ "DEMO_SUPPLY": {
+  "source": "app/config.py:180",
+  "value": false
+ },
+ "DEMO_SUPPLY_INTERVAL_MINUTES": {
+  "source": "app/config.py:181",
+  "value": 30.0
+ },
+ "DEMO_SUPPLY_MIN_UNITS": {
+  "source": "app/config.py:182",
+  "value": 6
+ },
+ "DOOR_CODE_TRIES": {
+  "source": "app/config.py:164",
+  "value": 5
+ },
+ "EXPIRY_INTERVAL_SECONDS": {
+  "source": "app/config.py:78",
+  "value": 3600.0
+ },
+ "FARM_LOCATION_MAX_ACCURACY_M": {
+  "source": "app/config.py:127",
+  "value": 50.0
+ },
+ "FARM_SHARE_OF_PRICE": {
+  "source": "app/demo_supply.py:64",
+  "value": 0.55
+ },
+ "FORECAST_MODEL": {
+  "source": "app/config.py:91",
+  "value": "weekday_average"
+ },
+ "FORECAST_TEST_DAYS": {
+  "source": "app/config.py:94",
+  "value": 14
+ },
+ "FORECAST_WINDOW_DAYS": {
+  "source": "app/config.py:92",
+  "value": 7
+ },
+ "FRESH_SHELF_LIFE_DAYS": {
+  "source": "app/config.py:99",
+  "value": 7
+ },
+ "H3_RESOLUTION": {
+  "source": "app/config.py:211",
+  "value": 9
+ },
+ "HUB_CANDIDATES": {
+  "source": "app/config.py:125",
+  "value": 5
+ },
+ "HUB_MIN_GAP_KM": {
+  "source": "app/config.py:137",
+  "value": 0.5
+ },
+ "HUB_SEARCH_KM": {
+  "source": "app/config.py:124",
+  "value": 60.0
+ },
+ "INTAKE_HOURS": {
+  "source": "app/config.py:148",
+  "value": 3
+ },
+ "INTAKE_OVER_TOLERANCE": {
+  "source": "app/config.py:150",
+  "value": 0.1
+ },
+ "INTAKE_START_HOUR": {
+  "source": "app/config.py:147",
+  "value": 6
+ },
+ "KPI_WINDOW_DAYS": {
+  "source": "app/config.py:97",
+  "value": 30
+ },
+ "LEAD_TIME_DAYS": {
+  "source": "app/config.py:82",
+  "value": 1.0
+ },
+ "LISTING_MAX_DAYS_AHEAD": {
+  "source": "app/config.py:145",
+  "value": 7
+ },
+ "LISTING_MAX_KG": {
+  "source": "app/config.py:144",
+  "value": 2000.0
+ },
+ "LIVE_PING_SECONDS": {
+  "source": "app/config.py:120",
+  "value": 20.0
+ },
+ "LOCAL_UTC_OFFSET_MINUTES": {
+  "source": "app/config.py:149",
+  "value": 330
+ },
+ "MINUTES_PER_KM": {
+  "source": "app/config.py:222",
+  "value": 3
+ },
+ "MIN_REMAINING_SHELF_LIFE": {
+  "source": "app/config.py:88",
+  "value": 0.5
+ },
+ "NEAR_EXPIRY_DAYS": {
+  "source": "app/config.py:79",
+  "value": 2
+ },
+ "NEW_SITE_RADIUS_KM": {
+  "source": "app/config.py:216",
+  "value": 3.0
+ },
+ "OTP_MAX_ATTEMPTS": {
+  "source": "app/config.py:186",
+  "value": 5
+ },
+ "OTP_MAX_PER_HOUR": {
+  "source": "app/config.py:188",
+  "value": 5
+ },
+ "OTP_RESEND_SECONDS": {
+  "source": "app/config.py:187",
+  "value": 60
+ },
+ "OTP_TTL_MINUTES": {
+  "source": "app/config.py:185",
+  "value": 10
+ },
+ "PACK_MINUTES": {
+  "source": "app/config.py:221",
+  "value": 2
+ },
+ "PICK_STALL_MINUTES": {
+  "source": "app/config.py:105",
+  "value": 5.0
+ },
+ "POOL_MAX_WAIT_MINUTES": {
+  "source": "app/config.py:159",
+  "value": 10.0
+ },
+ "POOL_MIN_ORDERS": {
+  "source": "app/config.py:158",
+  "value": 4
+ },
+ "RATE_LIMIT_BURST": {
+  "source": "app/config.py:204",
+  "value": 40
+ },
+ "RATE_LIMIT_PER_SECOND": {
+  "source": "app/config.py:203",
+  "value": 20.0
+ },
+ "REFRESH_TOKEN_DAYS": {
+  "source": "app/config.py:191",
+  "value": 30
+ },
+ "RELAY_BATCH_SIZE": {
+  "source": "app/config.py:118",
+  "value": 100
+ },
+ "RELAY_INTERVAL_SECONDS": {
+  "source": "app/config.py:117",
+  "value": 0.2
+ },
+ "REPLENISHMENT_INTERVAL_MINUTES": {
+  "source": "app/config.py:86",
+  "value": 15.0
+ },
+ "RESCUE_DISCOUNT": {
+  "source": "app/config.py:131",
+  "value": 0.3
+ },
+ "RESCUE_WITHIN_DAYS": {
+  "source": "app/config.py:130",
+  "value": 1
+ },
+ "RESERVATION_TTL_MINUTES": {
+  "source": "app/config.py:66",
+  "value": 10
+ },
+ "RIDER_WAIT_MINUTES": {
+  "source": "app/config.py:108",
+  "value": 5.0
+ },
+ "ROAD_FACTOR": {
+  "source": "app/config.py:163",
+  "value": 1.7
+ },
+ "SALES_BASE_DEMAND": {
+  "source": "scripts/generate_sales.py:38",
+  "value": {
+   "Bakery": 12,
+   "Curd": 20,
+   "Dairy": 20,
+   "Eggs": 20,
+   "Flour": 4,
+   "Frozen": 2,
+   "Milk": 20,
+   "Oil": 4,
+   "Paneer": 20,
+   "Rice": 4,
+   "Staples": 4,
+   "Sugar": 4
+  }
+ },
+ "SALES_DEFAULT_DEMAND": {
+  "source": "scripts/generate_sales.py:43",
+  "value": 3
+ },
+ "SALES_FESTIVAL_DAYS_AGO": {
+  "source": "scripts/generate_sales.py:46",
+  "value": [
+   14,
+   42
+  ]
+ },
+ "SALES_FESTIVAL_FACTOR": {
+  "source": "scripts/generate_sales.py:45",
+  "value": 2.0
+ },
+ "SALES_WEEKEND_FACTOR": {
+  "source": "scripts/generate_sales.py:44",
+  "value": 1.35
+ },
+ "SERVICE_LEVEL_Z": {
+  "source": "app/config.py:83",
+  "value": 1.65
+ },
+ "SERVICE_REQUEST_NEARBY_RINGS": {
+  "source": "app/config.py:142",
+  "value": 3
+ },
+ "SERVICE_REQUEST_WEIGHT": {
+  "source": "app/config.py:141",
+  "value": 5
+ },
+ "STALL_CHECK_SECONDS": {
+  "source": "app/config.py:106",
+  "value": 60.0
+ },
+ "SWEEP_INTERVAL_SECONDS": {
+  "source": "app/config.py:68",
+  "value": 30.0
+ },
+ "TOKEN_MINUTES": {
+  "source": "app/config.py:57",
+  "value": 30
+ },
+ "TRIP_MAX_ORDERS": {
+  "source": "app/config.py:160",
+  "value": 6
+ },
+ "USER_TOKEN_MINUTES": {
+  "source": "app/config.py:190",
+  "value": 60.0
+ },
+ "_meta": {
+  "commit": "0a3211a",
+  "repository": "CSL559_CSD_Group_Project"
+ }
+}
