@@ -8,11 +8,14 @@ Start with `README.md`. The model and every decision are in `docs/MODEL.md`.
 
 ## Rules
 
-- **The team repository is a source, and read-only.** `~/Desktop/Projects/CSD/CSL559_CSD_Group_Project` is where the
-  behaviour comes from (`main` at `0a3211a`). Read it; never edit, commit to, push or fetch it.
-- **The two design documents are in its `handout/` folder** (PDFs, untracked there): the HLD (21 pages, 13 November
-  2026) and the handbook, "system design report" (23 pages, status on 24 November 2026). The brief's
-  `sim3d-brief/research/hld_and_handbook.md` quotes both page by page. "HLD p.N" in this project means the PDF's page.
+- **The Python app around this folder is the source.** The behaviour comes from `../app`, `../scripts` and `../web`,
+  ported from `main` at `0a3211a`. A citation such as `app/config.py:59` is relative to the repository root, not to
+  this folder, which has an `app/` of its own. A change to the Python is a pull request of its own
+  (`../CONTRIBUTING.md`).
+- **The two design documents:** the HLD (21 pages, 13 November 2026), which is not in this repository (the brief
+  names it by its file name under `handout/`), and the handbook, "system design report" (23 pages, status on 24
+  November 2026), at `../docs/handbook/JustInTimeFarm2Home-handbook.pdf`. `../sim3d-brief/research/hld_and_handbook.md`
+  quotes both page by page. "HLD p.N" in this project means the PDF's page.
 - **Follow the code.** Where the brief, the HLD and the Python disagree, the Python wins. Write the choice in
   `docs/MODEL.md` under "Decisions" (the text lives in `tools/gen_docs.ts`).
 - **Every rule cites its source** (`file:line` in the team repository, or an HLD page). A value that comes from
@@ -23,8 +26,8 @@ Start with `README.md`. The model and every decision are in `docs/MODEL.md`.
   `engine/core/rng.ts`.
 - **No secrets.** Do not call the staging server.
 - **Simple, plain English** in the app, the documents and the comments.
-- **Commits:** `--no-verify`, no `Co-Authored-By` trailer, no "Generated with Claude Code" footer, never GitGuardian
-  or `ggshield`. Ask before creating a remote, pushing, or opening a pull request.
+- **Branches, commits and pull requests** follow `../CONTRIBUTING.md`: a branch named `f2h/<topic>`, a commit message
+  that says what changed in a sentence, and a pull request with What, Checked and Not checked.
 
 ## Keep the log
 
@@ -53,7 +56,7 @@ YYYY-MM-DD HH:MM | what changed, in one or two lines | how it was checked | comm
 | Baseline day | `npm run sim -- --scenario baseline --seed 42` |
 | Seven-day drift | `npx tsx tools/week.ts requestMargin 0.2` |
 | Regenerate documents and reports (about 4 min) | `npm run docs` |
-| Re-export settings from the team repository | `npm run export-data` |
+| Re-export settings from the Python app | `npm run export-data` |
 
 ## Layout
 
@@ -83,8 +86,8 @@ YYYY-MM-DD HH:MM | what changed, in one or two lines | how it was checked | comm
   "as expected"), then `npm run docs`, `npm run build`, `npx playwright test`.
 - **Invariants** (`engine/invariants.ts`) must hold every simulated minute: stock is conserved, and nothing held is
   ever more than what is on hand.
-- **To see the 3D views**, use the Playwright MCP tools at `http://localhost:5173`. The desktop app's Browser pane is
-  often hidden on this machine and shows a blank WebGL canvas.
+- **To see the 3D views**, use the Playwright MCP tools at `http://localhost:5173`. A hidden browser pane shows a
+  blank WebGL canvas.
 - Do not match your own command line with `pkill -f`; it kills the shell.
 
 ## State (2026-12-01)

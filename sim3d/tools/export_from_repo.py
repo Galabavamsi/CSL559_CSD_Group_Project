@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Export settings and seed data from the team repository into data/*.json.
+"""Export settings and seed data from the Python app of this repository into data/*.json.
 
 Reads Python literals with the `ast` module only: it never imports the app and never opens a database.
 Every value is written with the file and line it came from, so each number in the simulator can be traced.
 
-    python3 tools/export_from_repo.py [path to CSL559_CSD_Group_Project]
+    python3 tools/export_from_repo.py [path to a checkout; default: the repository this folder is in]
 """
 import ast
 import json
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "CSL559_CSD_Group_Project"
+REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent      # sim3d/ sits in the repository root
 
 
 def tree_of(rel: str) -> ast.Module:

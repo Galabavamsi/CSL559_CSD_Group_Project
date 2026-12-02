@@ -4,11 +4,16 @@ A working 3D model of the JustInTimeFarm2Home hub network in Durg, Bhilai and Ra
 Design. It shows how produce and orders flow between farmers, hubs, hub staff, customers and delivery agents, puts
 every metric on screen, and lets you hinder any of them and watch the others respond.
 
-- Every rule is ported from the team repository (`main` at `0a3211a`) with its file and line, or taken from the HLD
-  with its page.
+- Every rule is ported from the Python app in this repository (`main` at `0a3211a`) with its file and line, or taken
+  from the HLD with its page.
 - Every value that neither gives is marked **ASSUMPTION**, with a reason and a slider.
 - The same seed and the same levers always give the same run.
 - It runs offline: nothing is fetched from the internet at run time.
+
+It lives in `sim3d/` of the JustInTimeFarm2Home repository and shares no code with the app around it: it reads the
+Python only to refresh its data. A citation such as `app/config.py:59` is relative to the repository root, not to
+this folder, which has an `app/` of its own. The brief it was built from, with the research behind it, is in
+[`../sim3d-brief/`](../sim3d-brief/README.md).
 
 ![Region view](docs/img/region.jpg)
 
@@ -116,6 +121,8 @@ npm run build && npx playwright install chromium && npx playwright test
 The smoke test of the built app: it starts, runs a morning, opens each view, logs no error and makes no request
 to the internet.
 
+These tests are not part of the repository's check on AWS (`infra/test.ps1`): run them here, in `sim3d/`.
+
 ## Documents
 
 | File | What it holds |
@@ -132,15 +139,16 @@ to the internet.
 npm run docs
 ```
 
-## Refreshing the data from the team repository
+## Refreshing the data from the Python app
 
 ```bash
-python3 tools/export_from_repo.py ../CSL559_CSD_Group_Project
+npm run export-data
 ```
 
-This reads `app/config.py`, `app/seed.py`, `app/demo_supply.py` and a few more files with Python's `ast` module
-only (no import of the app, no database) and writes `data/params.json`, `data/catalogue.json` and
-`data/seed_region.json`, each value with its source line. `data/region.json` (Raipur's hubs, farms, demand
+This reads the repository's `app/config.py`, `app/seed.py`, `app/demo_supply.py` and a few more files with
+Python's `ast` module only (no import of the app, no database) and writes `data/params.json`,
+`data/catalogue.json` and `data/seed_region.json`, each value with its source line. To read another checkout,
+give its path: `python3 tools/export_from_repo.py <path>`. `data/region.json` (Raipur's hubs, farms, demand
 clusters) is made by `npx tsx tools/make_region.ts` and is frozen.
 
 ## Layout
