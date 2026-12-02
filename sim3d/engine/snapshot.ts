@@ -7,6 +7,13 @@ import { inRescue } from './rules/rescue';
 import { daysLeft } from './rules/expiry';
 import { outOfColdFactor } from './rules/temperature';
 import { vehicleOf } from './rules/vehicles';
+
+/** "3 e-scooters, 2 bicycles": what the hub's agents ride. */
+function fleetSummary(hub: Hub): string {
+  const n = new Map<number, number>();
+  for (const a of hub.agents) if (!a.leaving) n.set(a.kind, (n.get(a.kind) ?? 0) + 1);
+  return [...n].map(([k, c]) => `${c} ${vehicleOf(k).name.toLowerCase()}${c === 1 ? '' : 's'}`).join(', ') || 'no vehicles';
+}
 import { fullKm } from './sim/delivery';
 import type { Engine } from './index';
 import type { Hub } from './model/types';
@@ -66,7 +73,7 @@ export interface RegionSnap {
   t: number; zonesVersion: number; hubCount: number;
   hubs: { id: number; status: string; backlog: number; bags: number; dock: number; agentsFree: number; agents: number; pickers: number; cold: boolean; orders: number; holds: number; expected: number; vehicle: number; charging: number }[];
   movers: Float32Array;      // 8 per mover: x0, z0, x1, z1, t0, t1, kind (0 farmer, 1 truck), kg
-  agents: Float32Array;      // 9 per agent away from its hub: x0, z0, x1, z1, t0, t1, state (1 riding, 2 at a door, 3 returning), hubId, tripId
+  agents: Float32Array;      // 10 per agent away from its hub: x0, z0, x1, z1, t0, t1, state (1 riding, 2 at a door, 3 returning, 4 street selling), hubId, tripId (-1 on a street round), vehicle kind
   stops: Float32Array;       // 4 per stop still to make: x, z, hubId, tripId
   pulses: Float32Array;      // 4 per order paid since the last picture: x, z, hubId, t
   events: { seq: number; t: number; type: string; hubId: number; text: string }[];
@@ -81,9 +88,10 @@ export function regionSnap(e: Engine, sinceEventSeq: number, sinceOrderN: number
   const ag: number[] = [], st: number[] = [];
   for (const trip of s.trips) {
     const a = trip.agent;
-    if (trip.status === 'out') ag.push(a.x0, a.z0, a.x1, a.z1, a.t0, a.t1, a.state === 'riding' ? 1 : a.state === 'door' ? 2 : 3, trip.hubId, trip.id);
+    if (trip.status === 'out') ag.push(a.x0, a.z0, a.x1, a.z1, a.t0, a.t1, a.state === 'riding' ? 1 : a.state === 'door' ? 2 : 3, trip.hubId, trip.id, a.kind);
     for (const stop of trip.stops) if (stop.status === 'waiting' || stop.status === 'loaded') st.push(stop.order.x, stop.order.z, trip.hubId, trip.id);
   }
+  for (const h of s.hubs) for (const a of h.agents) if (a.state === 'street' || (a.state === 'returning' && !a.trip)) ag.push(a.x0, a.z0, a.x1, a.z1, a.t0, a.t1, 4, h.id, -1, a.kind);
   const pulses: number[] = [];
   for (let i = s.recentOrders.length - 1; i >= 0; i--) { const o = s.recentOrders[i]; if (o.n <= sinceOrderN) break; pulses.push(o.x, o.z, o.hubId, o.tPaid); }
   return {
@@ -126,7 +134,7 @@ export interface HubSnap {
   receivers: { id: number; state: string; binIdx: number; t0: number; t1: number; item: string }[];
   dock: { item: string; kg: number; units: number; left: number; weighed: boolean; busy: boolean; waitedMin: number }[];
   crate: Uint8Array;         // per slot: 0 empty, 1 packed and waiting, 2 on a trip being loaded
-  agents: { id: number; state: string; kmLeft: number }[];
+  agents: { id: number; state: string; kmLeft: number; kind: number }[];
   vehicle: string; fullKm: number;
   counters: { lotsOnDock: number; lotsExpected: number; jobsWaiting: number; picking: number; bagsWaiting: number; oldestBagS: number; agentsFree: number; holds: number; staging: number };
   queue: { id: string; units: number; waitedS: number }[];
@@ -151,8 +159,8 @@ export function hubSnap(e: Engine, hubId: number): HubSnap | null {
     receivers: hub.receivers.map((r) => ({ id: r.id, state: r.state, binIdx: r.binIdx, t0: r.t0, t1: r.t1, item: r.lot ? s.skus[r.lot.listing.skuId].item : '' })),
     dock: hub.dock.slice(0, 24).map((d) => ({ item: s.skus[d.listing.skuId].item, kg: d.listing.qtyG / 1000, units: d.units, left: d.unitsLeft, weighed: d.weighedAt > 0, busy: d.busy, waitedMin: (s.t - d.arrivedAt) / 60 })),
     crate,
-    agents: hub.agents.map((a) => ({ id: a.id, state: a.state, kmLeft: a.kmLeft })),
-    vehicle: vehicleOf(hub.p.vehicleKind).name, fullKm: fullKm(hub),
+    agents: hub.agents.map((a) => ({ id: a.id, state: a.state, kmLeft: a.kmLeft, kind: a.kind })),
+    vehicle: fleetSummary(hub), fullKm: fullKm(hub),
     counters: { lotsOnDock: hub.dock.length, lotsExpected: hub.expected.length, jobsWaiting: hub.created.length, picking: hub.picking, bagsWaiting: hub.waiting.length,
       oldestBagS: hub.waiting.length ? s.t - hub.waiting[0].tPacked : 0, agentsFree: hub.agents.filter((a) => a.freeSince !== null).length, holds: hub.holds, staging: cap },
     queue: hub.created.slice(0, 8).map((j) => ({ id: j.order.id, units: j.unitsOrdered, waitedS: s.t - j.createdAt })),

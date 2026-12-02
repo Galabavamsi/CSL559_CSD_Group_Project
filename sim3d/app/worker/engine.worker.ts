@@ -5,7 +5,8 @@
 import { Engine, METRICS, WARM_END, DAY, HOUR } from '../../engine/index';
 import { followStory, heat, hubSnap, regionSnap, staticWorld, zoneCells } from '../../engine/snapshot';
 import { checkInvariants } from '../../engine/invariants';
-import { capacity } from '../../engine/sizing';
+import { capacity, fleet } from '../../engine/sizing';
+import { accounts } from '../../engine/accounts';
 import { cellOf } from '../../engine/geo/zones';
 import type { ParamKey } from '../../engine/params';
 import { SPARK, type FromWorker, type ToWorker } from './protocol';
@@ -99,7 +100,7 @@ function sendMetrics(): void {
   for (const h of live.sim.hubs) { const own: Record<string, number> = {}; for (const k of Object.keys(h.p)) own[k] = (h.p as any)[k]; if (Object.keys(own).length) hubParams[h.id] = own; }
   post({ type: 'metrics', level: lv, t: live.now(), live: a, base: b, sparkLive: sa, sparkBase: sb, sparkN: SPARK, params: { ...live.sim.p }, hubParams,
     recovery: cleared.slice(-6).map((c) => ({ id: c.id, name: c.name, since: c.since, minutes: c.done === null ? null : (c.done - c.since) / 60 })),
-    capacity: capacity(live, lv) }, [a.buffer, b.buffer, sa.buffer, sb.buffer]);
+    capacity: capacity(live, lv), accounts: accounts(live, lv), fleet: fleet(live, lv) }, [a.buffer, b.buffer, sa.buffer, sb.buffer]);
   if (detail !== null) sendDetail();
 }
 function sendDetail(): void {

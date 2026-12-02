@@ -56,7 +56,7 @@ export function resizeAgents(s: Sim, hub: Hub): void {
       x0: hub.x, z0: hub.z, x1: hub.x, z1: hub.z, t0: s.t, t1: s.t, state: 'idle', kmLeft: fullKm(hub), kind: Math.round(hub.p.vehicleKind) });
   }
   for (let i = staying.length - 1; i >= want; i--) staying[i].leaving = true;
-  hub.agents = hub.agents.filter((a) => !(a.leaving && a.trip === null));
+  hub.agents = hub.agents.filter((a) => !(a.leaving && a.trip === null && a.state !== 'street' && a.state !== 'charging'));
   assignVehicles(hub);
 }
 
@@ -78,8 +78,11 @@ function chooseAgent(hub: Hub, queue: Order[], roadFactor: number): { agent: Age
     const load = loadWithin(hub, queue, Math.round(v.maxStops || hub.p.tripMaxOrders), v.payloadKg);
     return { agent: a, load, ...planRoute(hub, load, roadFactor) };
   };
-  if (longest.size === 1) return plan([...longest.values()][0]);
   const motor = hub.agents.some((a) => !a.leaving && a.kind !== 3);
+  if (longest.size === 1) {
+    const p = plan([...longest.values()][0]);
+    return p.agent.kind === 3 && motor && p.km > hub.p.bikeMaxTripKm ? null : p;   // a long round waits for a motor vehicle
+  }
   const kinds = [...longest.keys()].sort((x, y) => vehicleOf(x).payloadKg - vehicleOf(y).payloadKg);
   let most: ReturnType<typeof plan> | null = null;
   for (const k of kinds) {
@@ -159,7 +162,7 @@ function charge(s: Sim, hub: Hub, a: Agent, full: number): void {
   });
 }
 
-function leg(s: Sim, hub: Hub, a: Agent, x1: number, z1: number, straightKm: number, state: Agent['state'], then: () => void): void {
+export function leg(s: Sim, hub: Hub, a: Agent, x1: number, z1: number, straightKm: number, state: Agent['state'], then: () => void): void {
   // ASSUMPTION: riding speed on road km (params.rideKmh, capped by the vehicle's own top speed); road km = straight x
   // ROAD_FACTOR (config.py:163). Each road km comes off the charge and uses the vehicle's energy.
   const v = vehicleOf(a.kind), roadKm = straightKm * hub.p.roadFactor;

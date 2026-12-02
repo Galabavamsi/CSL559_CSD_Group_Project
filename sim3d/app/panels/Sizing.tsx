@@ -20,10 +20,10 @@ const FIELDS: [keyof ExamInputs, string, number][] = [
 
 export function Sizing() {
   const { metrics, set, level, world } = useUi();
-  const [tab, setTab] = useState<'capacity' | 'exam'>('capacity');
+  const [tab, setTab] = useState<'capacity' | 'accounts' | 'exam'>('capacity');
   const [x, setX] = useState<ExamInputs>(EXAM_DEFAULTS);
   const r = useMemo(() => examSizing(x), [x]);
-  const cap = metrics?.capacity;
+  const cap = metrics?.capacity, acc = metrics?.accounts, fl = metrics?.fleet;
   const where = level === 'region' ? 'all hubs' : level.startsWith('hub:') ? world?.hubs.find((h) => `hub:${h.id}` === level)?.name ?? level : level.replace('city:', '');
   return (
     <div className="drawer wide" role="dialog" aria-label="Sizing">
@@ -32,7 +32,7 @@ export function Sizing() {
         <button onClick={() => set({ panel: 'none' })}>Close</button>
       </div>
       <div className="drawer-body">
-        <div className="group seg tabs-row"><button className={tab === 'capacity' ? 'on' : ''} onClick={() => setTab('capacity')}>This run: capacity</button><button className={tab === 'exam' ? 'on' : ''} onClick={() => setTab('exam')}>Exam A3 sizing</button></div>
+        <div className="group seg tabs-row"><button className={tab === 'capacity' ? 'on' : ''} onClick={() => setTab('capacity')}>This run: capacity</button><button className={tab === 'accounts' ? 'on' : ''} onClick={() => setTab('accounts')}>Accounts</button><button className={tab === 'exam' ? 'on' : ''} onClick={() => setTab('exam')}>Exam A3 sizing</button></div>
         {tab === 'capacity' && (cap && cap.ordersNow === null ? <p className="muted">No orders yet in this window. Press Play: the shop opens at 06:00, and the capacities are measured from the work done.</p> : cap ? <>
           <p className="lead">For <b>{where}</b> ({cap.hubs} hub{cap.hubs === 1 ? '' : 's'}): how many orders a day each station could handle at the rate it works now, kept at 85% busy so queues stay short. The smallest one is the limit.</p>
           <div className="big-row">
@@ -47,7 +47,27 @@ export function Sizing() {
           </tbody></table>
           <p className="muted">People served: {cap.peopleFormula}. In household mode the "People served" tile counts them directly.</p>
           <p className="muted">Try it: open a hub, set Pickers to 1 or the cold room to 12 °C, and watch the limit move to another station.</p>
+          {fl && fl.length > 0 && <>
+            <h3>The fleet</h3>
+            <table className="mini"><thead><tr><th>Vehicle</th><th>Agents now</th><th>Share of trips</th><th>kg delivered</th><th>Cost per kg</th></tr></thead><tbody>
+              {fl.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.agents}</td><td>{r.tripShare === null ? '—' : `${Math.round(r.tripShare * 100)}%`}</td><td>{n0(r.kg)}</td><td>{r.costPerKg === null ? '—' : `INR ${n1(r.costPerKg)}`}</td></tr>)}
+            </tbody></table>
+            <p className="muted">Cost per kg counts the agents' pay for their hours on duty, the vehicle and its electricity. The smallest free vehicle that can take every waiting order takes the trip; set the mix under "Vehicles and fleet".</p>
+          </>}
         </> : <p className="muted">Waiting for the first measurements…</p>)}
+        {tab === 'accounts' && (acc && acc.orders > 0 ? <>
+          <p className="lead">Profit and loss for <b>{where}</b> over the run so far ({n1(acc.days)} trading day{acc.days >= 1.5 ? 's' : ''}, {n0(acc.orders)} orders). Every rate is a slider under "Accounts".</p>
+          <div className="big-row">
+            <div><small>Profit a hub a day</small><b className={acc.profitPerHubDay < 0 ? 'neg' : ''}>INR {n0(acc.profitPerHubDay)}</b></div>
+            <div><small>Profit per order</small><b className={(acc.profitPerOrder ?? 0) < 0 ? 'neg' : ''}>INR {acc.profitPerOrder === null ? '—' : n1(acc.profitPerOrder)}</b></div>
+            <div><small>Orders a hub needs a day to break even</small><b>{n0(acc.breakEvenOrdersPerHubDay)}</b><em>each order leaves INR {acc.contributionPerOrder === null ? '—' : n1(acc.contributionPerOrder)} after produce, fees and power, against INR {n0(acc.fixedPerHubDay)} a hub a day of pay, vehicles, rent and servers</em></div>
+          </div>
+          <table className="mini"><tbody>
+            {acc.lines.map((l) => <tr key={l.label} className={l.kind === 'total' ? 'total' : l.kind === 'memo' ? 'memo' : ''}><td>{l.label}</td><td className="num">{l.kind === 'cost' ? '−' : ''}INR {n0(l.amount)}</td><td><small>{l.note}</small></td></tr>)}
+          </tbody></table>
+          <p className="muted">A rider earns about INR {n0(acc.riderPerDay)} for a 16-hour open day (INR {n0(acc.riderPerHour)} an hour), street commission included; two shifts would share that day.</p>
+          <p className="muted">Try it: switch on street selling, raise the delivery fee, or cut the pickers to what the capacity tab says is needed, and watch the profit line.</p>
+        </> : <p className="muted">No orders yet in this window. Press Play: the accounts fill in as the day goes.</p>)}
         {tab === 'exam' && <>
           <p className="lead">The exam's question worked from its inputs. Change any input; the defaults are the exam's (Bhilai) and the note's assumptions.</p>
           <div className="form-grid">

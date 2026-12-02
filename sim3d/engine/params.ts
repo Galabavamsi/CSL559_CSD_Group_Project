@@ -156,6 +156,23 @@ export const PARAM_DEFS = {
   bassP: a(0.0002, 'Word of mouth: joining on its own, a day', 'Bass p; no Indian estimate found, so set where joining roughly balances leaving', '', 0, 0.01, 0.0001),
   bassQ: a(0.004, 'Word of mouth: joining because neighbours use us, a day', 'Bass q; no Indian estimate found', '', 0, 0.05, 0.001),
   churnMult: a(1, 'Churn', 'a multiplier on each household\'s weekly chance of leaving (mean 1.5% a week, Beta(1.5, 98.5))', 'x', 0, 10, 0.5),
+  // ---- street selling of last-day stock by delivery partners (engine/sim/street.ts); off by default
+  streetOn: a(0, 'Street selling of last-day stock', 'the team\'s idea (3 December 2026): a delivery partner takes stock in its last day round the zone on a cart and sells it at a discount, as a sabzi-wala does', '', 0, 1, 1),
+  streetHour: a(15, 'Street round starts at', 'the quiet afternoon, before the evening peak needs the agents', 'h', 9, 20, 1),
+  streetHours: a(2.5, 'Street round lasts', 'not measured anywhere', 'h', 0.5, 6, 0.5),
+  streetStops: a(8, 'Stops on a street round', 'about one every 20 minutes', '', 2, 20, 1),
+  streetDaysLeft: a(1, 'Street round takes stock with this many days left, or fewer', '0 = only stock in its last day; 1 = also stock that would be in its last day tomorrow (by the afternoon the app has usually sold the last-day stock at its rescue price)', 'days', 0, 3, 1),
+  streetShare: a(0.7, 'Share of last-day stock taken out', 'the rest stays for the app to sell at its rescue price', '', 0.1, 1, 0.05),
+  streetDiscount: a(0.4, 'Street price: off the list price', 'deeper than the app\'s 30% rescue discount, to sell out on the day', '', 0, 0.8, 0.05),
+  streetCommission: a(0.15, 'Partner\'s commission on street sales', 'the team\'s idea: a higher commission than on deliveries, paid on top of hourly pay', '', 0, 0.5, 0.01),
+  streetBuyersPerStop: a(4, 'People who stop at the cart, per stop', 'not measured anywhere', '', 0, 20, 0.5),
+  streetBuyChance: a(0.4, 'Chance one of them buys, before the discount', 'raised by the discount: × (1 + discount)', '', 0, 1, 0.05),
+  // ---- accounts (engine/accounts.ts)
+  staffCostPerHour: a(75, 'Hub staff pay per hour', 'pickers and receivers; about Rs 15,000 a month for 26 eight-hour days', 'INR', 30, 300, 5),
+  hubFixedPerDay: a(2000, 'Hub rent, cold-room power and overheads a day', 'about Rs 35,000 a month rent for a small store in Bhilai, plus the cold room\'s electricity, water and security', 'INR', 0, 10000, 100),
+  paymentFeeRate: a(0.02, 'Payment gateway fee', 'the usual 2% of the order value for cards and UPI through a gateway', '', 0, 0.05, 0.005),
+  deliveryFeeINR: a(0, 'Delivery fee charged per order', 'the app charges none; a slider to see what one would do to the accounts (it does not change demand here)', 'INR', 0, 60, 5),
+  itPerHubDay: a(100, 'Servers and software, a hub a day', 'the digital side is a few hundred dollars a month for the whole network (agents_and_sizing.md 2.3)', 'INR', 0, 1000, 10),
   motherLeadDays: a(1, 'Mother-hub lead time', 'case C25; the code has no truck travel', 'days', 0.5, 5, 0.5),
 } satisfies Record<string, ParamDef>;
 

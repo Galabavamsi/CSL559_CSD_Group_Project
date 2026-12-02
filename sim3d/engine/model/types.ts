@@ -50,7 +50,7 @@ export interface Picker {
 export interface Receiver { id: number; hubId: number; state: 'idle' | 'weighing' | 'putaway'; lot: DockLot | null; leaving: boolean; t0: number; t1: number; binIdx: number }
 export interface Agent {
   id: number; hubId: number; onDuty: boolean; freeSince: number | null; trip: Trip | null; leaving: boolean;
-  x0: number; z0: number; x1: number; z1: number; t0: number; t1: number; state: 'idle' | 'loading' | 'riding' | 'door' | 'returning' | 'charging';
+  x0: number; z0: number; x1: number; z1: number; t0: number; t1: number; state: 'idle' | 'loading' | 'riding' | 'door' | 'returning' | 'charging' | 'street';
   kmLeft: number;               // road km left on this charge (rules/vehicles.ts)
   kind: number;                 // the vehicle it rides: an index into VEHICLES (rules/vehicles.ts)
 }
@@ -79,7 +79,7 @@ export interface Hub {
   pickers: Picker[]; receivers: Receiver[]; agents: Agent[]; dock: DockLot[]; expected: Listing[];
   holds: number; openTrips: number; lastEventAt: number; sales: Map<number, number>[];
   c: HubCounters;
-  phys: { received: number; dock: number; shelf: number; tote: number; bag: number; out: number; delivered: number; returned: number; lost: number; removed: number };
+  phys: { received: number; dock: number; shelf: number; tote: number; bag: number; out: number; delivered: number; returned: number; lost: number; removed: number; street: number; streetSold: number };
   expectedDaily: number[];                     // expected units a day per SKU (from the demand model), for history
 }
 export interface Cluster { idx: number; name: string; city: string; lat: number; lng: number; spreadKm: number; lookups: number; unserved: boolean }

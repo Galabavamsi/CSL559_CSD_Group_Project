@@ -6,6 +6,7 @@ import type { CounterName, SampleName } from './counters';
 import type { Hub } from '../model/types';
 import { inRescue } from '../rules/rescue';
 import { KIND_KEY, VEHICLES } from '../rules/vehicles';
+import { accountsOf } from '../accounts';
 import { daysLeft, isExpired } from '../rules/expiry';
 import { wapeByHub } from '../sim/supply';
 import type { Sim } from '../sim/sim';
@@ -277,6 +278,17 @@ for (const [i, k] of KIND_KEY.entries()) {
   rate(`tripShare_${k}`, `V${i + 1}a`, `Trips by ${name.toLowerCase()}`, 'delivery', '%', 'sim', 'none', [`trips_${k}` as CounterName], ['trips'], `trips made by ${name.toLowerCase()}`, 'trips', 'mixed fleet: engine/sim/delivery.ts (chooseAgent)');
   rate(`costPerKg_${k}`, `V${i + 1}b`, `Cost per kg, ${name.toLowerCase()}`, 'money', 'INR', 'sim', 'down', [`spend_${k}` as CounterName], [`kg_${k}` as CounterName], `pay, vehicle and electricity for agents riding ${name.toLowerCase()}s`, `kg they delivered`, 'engine/rules/vehicles.ts');
 }
+// ---- street selling and the accounts (engine/sim/street.ts, engine/accounts.ts)
+tally('streetSales', 'M1', 'Street sales', 'money', 'INR', 'sim', 'up', ['streetSales'], 'last-day stock sold from a partner\'s cart', 'engine/sim/street.ts', { window: 'run' });
+rate('streetSellThrough', 'M2', 'Street stock sold', 'inventory', '%', 'sim', 'up', ['streetUnits'], ['streetLoaded'], 'units sold in the street', 'units taken out', 'engine/sim/street.ts', { window: 'run' });
+const acc = (c: Ctx) => accountsOf(c, c.s.p, c.hubs.length);
+def('profitPerHubDay', 'M3', 'Profit a hub a day', 'money', 'INR', 'sim', 'up', 'income − costs, a hub a day (the Accounts tab lists every line)', 'engine/accounts.ts', (c) => (c.d('orders') > 0 ? acc(c).profitPerHubDay : null), { window: 'run' });
+def('profitPerOrder', 'M4', 'Profit per order', 'money', 'INR', 'sim', 'up', '(income − costs) ÷ paid orders', 'engine/accounts.ts', (c) => acc(c).profitPerOrder, { window: 'run' });
+def('grossMargin', 'M5', 'Gross margin', 'money', '%', 'sim', 'up', '(income − produce bought) ÷ income', 'engine/accounts.ts',
+  (c) => { const inc = c.d('revenue') + c.d('streetSales') + c.d('orders') * c.s.p.deliveryFeeINR; return inc > 0 ? 1 - c.d('farmerPayout') / inc : null; }, { window: 'run' });
+def('breakEvenOrders', 'M6', 'Orders a hub needs a day to break even', 'money', 'n', 'sim', 'down', 'costs paid by the hour or day ÷ what each order contributes after its produce, fees and electricity', 'engine/accounts.ts',
+  (c) => (c.d('orders') > 0 ? acc(c).breakEvenOrdersPerHubDay : null), { window: 'run' });
+def('riderPerDay', 'M7', 'A rider earns a day', 'money', 'INR', 'sim', 'none', '(hourly pay + street commission) ÷ agent-days of 16 h', 'engine/accounts.ts', (c) => acc(c).riderPerDay, { window: 'run', note: 'A 16-hour agent-day is the hub\'s open day, which two shifts would share; the hourly figure is in the Accounts tab.' });
 state('rangeLeft', 'X16', 'Lowest charge left now', 'delivery', 'km', 'sim', 'up', 'the fewest road km any agent has left', 'simulator',
   (c) => { let m: number | null = null; for (const h of c.hubs) for (const a of h.agents) if (!a.leaving) m = m === null ? a.kmLeft : Math.min(m, a.kmLeft); return m; });
 

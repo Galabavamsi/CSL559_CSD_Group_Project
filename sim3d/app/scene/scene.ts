@@ -236,16 +236,15 @@ export class RegionView {
     this.movers.count = n; this.movers.instanceMatrix.needsUpdate = true; if (this.movers.instanceColor) this.movers.instanceColor.needsUpdate = true;
     // delivery agents
     n = 0; const ag = snap.agents;
-    const kind = new Map(snap.hubs.map((h) => [h.id, h.vehicle]));
     const at = new Map<number, [number, number]>();                // where each trip's agent is now
-    for (let i = 0; i < ag.length && n < 512; i += 9) {
+    for (let i = 0; i < ag.length && n < 512; i += 10) {
       const k = Math.min(1, Math.max(0, (t - ag[i + 4]) / Math.max(1e-6, ag[i + 5] - ag[i + 4])));
       const x = ag[i] + (ag[i + 2] - ag[i]) * k, z = ag[i + 1] + (ag[i + 3] - ag[i + 1]) * k;
       at.set(ag[i + 8], [x, z]);
-      // the vehicle's size shows its kind: e-scooter, battery cart (wider), electric auto (largest)
-      const v = kind.get(ag[i + 7]) ?? 0, w = v === 2 ? 1.9 : v === 1 ? 1.35 : 1, hgt = v === 2 ? 1.25 : v === 1 ? 0.9 : 1;
+      // the vehicle's size shows its kind: e-scooter, battery cart (wider), electric auto (largest), bicycle (thin)
+      const v = ag[i + 9], w = v === 2 ? 1.9 : v === 1 ? 1.35 : v === 3 ? 0.7 : 1, hgt = v === 2 ? 1.25 : v === 1 ? 0.9 : v === 3 ? 0.8 : 1;
       setInstance(this.agents, n, x, 0.24 * hgt, z, w, hgt, w);
-      this.agents.setColorAt(n, TMP.set(ag[i + 6] === 2 ? C.mango : hubColour(ag[i + 7])).offsetHSL(0, 0, ag[i + 6] === 3 ? 0.18 : 0)); n++;
+      this.agents.setColorAt(n, TMP.set(ag[i + 6] === 4 ? '#7B4BA8' : ag[i + 6] === 2 ? C.mango : hubColour(ag[i + 7])).offsetHSL(0, 0, ag[i + 6] === 3 ? 0.18 : 0)); n++;
     }
     this.agents.count = n; this.agents.instanceMatrix.needsUpdate = true; if (this.agents.instanceColor) this.agents.instanceColor.needsUpdate = true;
     n = 0; const st = snap.stops;
@@ -420,8 +419,9 @@ export class HubView {
     this.lDock.element.textContent = `Dock: ${c.lotsOnDock} lot${c.lotsOnDock === 1 ? '' : 's'} here, ${c.lotsExpected} on the way`;
     this.lQueue.element.textContent = `${c.jobsWaiting} waiting · ${c.picking} being picked${h.status === 'busy' ? ' · BUSY' : ''}`;
     this.lQueue.element.dataset.status = h.status;
-    const low = h.agents.length ? Math.min(...h.agents.map((a) => a.kmLeft)) : 0;
-    this.lBags.element.textContent = `Crate slots: ${c.bagsWaiting} bag${c.bagsWaiting === 1 ? '' : 's'} waiting${c.bagsWaiting ? `, oldest ${Math.round(c.oldestBagS / 60)} min` : ''} · ${c.agentsFree} agent${c.agentsFree === 1 ? '' : 's'} free · ${h.vehicle}s${charging ? `, ${charging} charging` : ''}, lowest battery ${Math.max(0, low).toFixed(0)} of ${h.fullKm.toFixed(0)} km`;
+    const charged = h.agents.filter((a) => a.kind !== 3);          // bicycles have no battery
+    const low = charged.length ? Math.min(...charged.map((a) => a.kmLeft)) : 0;
+    this.lBags.element.textContent = `Crate slots: ${c.bagsWaiting} bag${c.bagsWaiting === 1 ? '' : 's'} waiting${c.bagsWaiting ? `, oldest ${Math.round(c.oldestBagS / 60)} min` : ''} · ${c.agentsFree} agent${c.agentsFree === 1 ? '' : 's'} free · ${h.vehicle}${charging ? `, ${charging} charging` : ''}, lowest battery ${Math.max(0, low).toFixed(0)} of ${h.fullKm.toFixed(0)} km`;
   }
 }
 

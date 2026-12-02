@@ -17,6 +17,8 @@ export const COUNTERS = [
   'hhElsewhere', 'hhUnserved', 'hhLetDown', 'hhLostToShop', 'hhPostponed', 'subOrders', 'hhChurned', 'hhAdopted',
   'trips_scooter', 'trips_cart', 'trips_auto', 'trips_bike', 'kg_scooter', 'kg_cart', 'kg_auto', 'kg_bike',
   'spend_scooter', 'spend_cart', 'spend_auto', 'spend_bike', 'tripCapKg',
+  'streetRounds', 'streetLoaded', 'streetUnits', 'streetSales', 'streetCommission', 'kgStreet', 'streetUnsold', 'streetReturned',
+  'staffPay', 'hubFixed', 'itCost',
   'kgDelivered', 'charges', 'chargeSeconds', 'overRange', 'energyKWh', 'energyCost', 'vehicleCost', 'agentPay',
   // farm and intake
   'lotsListed', 'lotsReceived', 'lotsNoShow', 'lotsInSlot', 'lotsRedirected', 'tooOld', 'noHubWithRoom',

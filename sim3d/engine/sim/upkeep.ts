@@ -161,6 +161,10 @@ function staffClock(s: Sim): void {
     // What a minute on duty costs: the agent's pay, and the vehicle's loss of value and upkeep spread over the 16
     // hours the hub is open (energy is counted per km, in delivery.ts).
     hub.c.add('agentPay', (onDuty * hub.p.agentCostPerHour) / 60);
+    const staff = hub.pickers.filter((p) => !p.leaving).length + hub.receivers.filter((r) => !r.leaving).length;
+    hub.c.add('staffPay', (staff * hub.p.staffCostPerHour) / 60);
+    hub.c.add('hubFixed', hub.p.hubFixedPerDay / (16 * 60));        // a day's rent and power, spread over the open hours
+    hub.c.add('itCost', hub.p.itPerHubDay / (16 * 60));
     for (const a of hub.agents) {
       if (a.leaving) continue;
       const v = vehicleDayCostINR(vehicleOf(a.kind), 0, hub.p.inrPerKWh) / (16 * 60);

@@ -135,3 +135,9 @@ tr.binding td { background: rgba(232, 160, 48, 0.14); }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 10px; margin: 8px 0; }
 .form-grid label { display: flex; flex-direction: column; font-size: 12px; } .form-grid input { width: 100%; }
 .tabs-row { margin-bottom: 8px; }
+
+/* Accounts */
+tr.total td { font-weight: 700; border-top: 1px solid var(--line); }
+tr.memo td { color: var(--soft); font-style: italic; }
+td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+b.neg { color: #8a1f0e; }

@@ -19,6 +19,7 @@ import { formTrips, resizeAgents, startDelivery } from './delivery';
 import { kickReceivers, nightlyPlanning, resizeReceivers, startSupply, demoTopUp } from './supply';
 import { startUpkeep } from './upkeep';
 import { startHouseholds, type Household } from './households';
+import { startStreet } from './street';
 import { shopAsHousehold } from './customers';
 
 import { DAY, HOUR } from './time';
@@ -73,7 +74,7 @@ export class Sim {
     this.rDeliver = makeRng(this.seed, 'deliver'); this.rShrink = makeRng(this.seed, 'shrink');
     this.rIntake = makeRng(this.seed, 'intake');
     this.buildWorld();
-    startCustomers(this); startDelivery(this); startSupply(this); startUpkeep(this); startHouseholds(this, shopAsHousehold);
+    startCustomers(this); startDelivery(this); startSupply(this); startUpkeep(this); startHouseholds(this, shopAsHousehold); startStreet(this);
     nightlyPlanning(this);                       // as if run the evening before: sizes the first morning's lots
     this.every(60, () => { for (const h of this.hubs) h.c.snapshot(this.t); this.onSample?.(); }, 60);
   }
@@ -133,7 +134,7 @@ export class Sim {
       homeBin: [], ledger: new Float64Array(this.skus.length), created: [], picking: 0, waiting: [],
       crate: new Array(80).fill(null), packBlocked: [], pickers: [], receivers: [], agents: [], dock: [], expected: [],
       holds: 0, openTrips: 0, lastEventAt: this.t, sales: this.skus.map(() => new Map()), c: new HubCounters(),
-      phys: { received: 0, dock: 0, shelf: 0, tote: 0, bag: 0, out: 0, delivered: 0, returned: 0, lost: 0, removed: 0 },
+      phys: { received: 0, dock: 0, shelf: 0, tote: 0, bag: 0, out: 0, delivered: 0, returned: 0, lost: 0, removed: 0, street: 0, streetSold: 0 },
       expectedDaily: this.skus.map(() => 0),
     };
     this.hubs.push(hub); this.hubById.set(id, hub);

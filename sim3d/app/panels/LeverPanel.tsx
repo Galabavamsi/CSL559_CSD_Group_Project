@@ -12,7 +12,9 @@ const SLIDER_GROUPS: [string, string[]][] = [
   ['Demand', ['demandMult', 'peakMult', 'newAreaMult', 'abandonRate', 'retryRate', 'cancelRate', 'requestRate']],
   ['Picking', ['walkStepS', 'scanS', 'packS', 'batchPickBacklog', 'batchSize', 'busyBacklog', 'stagingBags']],
   ['Delivery', ['poolMinOrders', 'poolMaxWaitMin', 'tripMaxOrders', 'rideKmh', 'doorMin', 'failRate', 'wrongCodeRate', 'onTimeMin', 'roadFactor']],
-  ['Vehicles', ['vehicleKind', 'batteryHealth', 'swapMin', 'inrPerKWh', 'agentCostPerHour']],
+  ['Vehicles and fleet', ['vehicleKind', 'fleetAuto', 'fleetCart', 'fleetBike', 'bikeMaxTripKm', 'batteryHealth', 'swapMin', 'inrPerKWh', 'agentCostPerHour']],
+  ['Street selling', ['streetOn', 'streetHour', 'streetHours', 'streetDaysLeft', 'streetShare', 'streetDiscount', 'streetCommission', 'streetBuyersPerStop', 'streetBuyChance']],
+  ['Accounts', ['staffCostPerHour', 'hubFixedPerDay', 'paymentFeeRate', 'deliveryFeeINR', 'itPerHubDay']],
   ['Farms and intake', ['supplyMult', 'noShowRate', 'lateMeanMin', 'rejectMean', 'harvestAgeDays', 'requestMargin', 'farmAcceptRate', 'weighBaseMin', 'putawayS', 'hubCapacityKg']],
   ['Stock', ['holdMinutes', 'shrinkPerDay', 'q10', 'ambientC', 'coldRoomC', 'rescueDiscount', 'rescueBoost', 'safetyBuffer', 'countsPerDay', 'forecastBias']],
 ];

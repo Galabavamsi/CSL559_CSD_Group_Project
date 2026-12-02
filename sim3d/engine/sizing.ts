@@ -7,7 +7,19 @@
 import { makeCtx, type Ctx } from './metrics/registry';
 import type { Engine, LevelKey } from './index';
 import { HOUR_SHARE } from './params';
-import { VEHICLES, vehicleDayCostINR, type VehicleSpec } from './rules/vehicles';
+import { KIND_KEY, VEHICLES, vehicleDayCostINR, type VehicleSpec } from './rules/vehicles';
+import type { CounterName } from './metrics/counters';
+
+export interface FleetRow { name: string; agents: number; trips: number; kg: number; costPerKg: number | null; tripShare: number | null }
+export type Fleet = FleetRow[];
+/** Each vehicle the hubs in view use: its agents now, and its trips, kg delivered and cost per kg over the run. */
+export function fleet(e: Engine, level: LevelKey): Fleet {
+  const hubs = e.hubsOf(level), c = makeCtx(e.sim, hubs, Infinity), trips = c.d('trips');
+  return KIND_KEY.map((k, i) => {
+    const t = c.d(`trips_${k}` as CounterName), kg = c.d(`kg_${k}` as CounterName), spend = c.d(`spend_${k}` as CounterName);
+    return { name: VEHICLES[i].name, agents: hubs.reduce((x, h) => x + h.agents.filter((a) => !a.leaving && a.kind === i).length, 0), trips: t, kg, costPerKg: kg > 0 ? spend / kg : null, tripShare: trips > 0 ? t / trips : null };
+  }).filter((r) => r.agents > 0 || r.trips > 0);
+}
 
 export interface CapacityRow { station: string; perDay: number | null; formula: string; binding: boolean }
 export interface Capacity { hubs: number; ordersNow: number | null; rows: CapacityRow[]; limit: string; peopleServed: number | null; peopleFormula: string }
@@ -107,7 +119,7 @@ export function examSizing(x: ExamInputs) {
       costPerKg: costPerDay / kgPerDayV, costPerOrder: costPerDay / (tripsPerDay * n), charges: Math.max(0, Math.ceil(km / v.rangeKm) - 1),
       fleetForHalf: Math.ceil((kgPerWh / 2) / kgPerDayV) };
   };
-  const vehicles = [plan(VEHICLES[1], 20), plan(VEHICLES[2], 25)];
+  const vehicles = [plan(VEHICLES[1], 20), plan(VEHICLES[2], 25), plan(VEHICLES[3], 14)];
   // The digital side: orders a day, the peak, API calls, storage.
   const fam = families * x.adoption;
   const ondemand = (fam * (1 - x.subShare) * x.ondemandPerWeek) / 7, sub = (fam * x.subShare * x.subPerWeek) / 7;
