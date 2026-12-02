@@ -14,6 +14,7 @@ export const COUNTERS = [
   'trips', 'tripOrders', 'tripKm', 'twinKm', 'tripKg', 'tripSeconds', 'agentBusySeconds', 'agentShiftSeconds',
   'stops', 'stopsDelivered', 'stopsFailed', 'failNobodyHome', 'failRefused', 'failNotFound', 'failCodeLocked',
   'codeTries', 'codeWrong', 'onTime', 'bagsReturned', 'unitsDelivered', 'unitsOrderedDelivered', 'unitsReturned',
+  'kgDelivered', 'charges', 'chargeSeconds', 'overRange', 'energyKWh', 'energyCost', 'vehicleCost', 'agentPay',
   // farm and intake
   'lotsListed', 'lotsReceived', 'lotsNoShow', 'lotsInSlot', 'lotsRedirected', 'tooOld', 'noHubWithRoom',
   'listedG', 'receivedG', 'rejectedG', 'acceptedG', 'trimG', 'unitsReceived', 'farmKm', 'farmerPayout',

@@ -5,6 +5,7 @@ import { percentile } from './percentile';
 import type { CounterName, SampleName } from './counters';
 import type { Hub } from '../model/types';
 import { inRescue } from '../rules/rescue';
+import { vehicleOf } from '../rules/vehicles';
 import { daysLeft, isExpired } from '../rules/expiry';
 import { wapeByHub } from '../sim/supply';
 import type { Sim } from '../sim/sim';
@@ -133,8 +134,8 @@ pct('farmToDoorH', 'H4', 'Farm-to-door time (median)', 'delivery', 'h', 'hld', '
 def('ordersPerHubDay', 'H6', 'Orders per hub per day', 'customer', 'n', 'hld', 'up', 'paid orders ÷ hubs ÷ days', 'HLD p.12',
   (c) => c.d('orders') / Math.max(1, c.hubs.length) / c.days, { window: 'run', hld: { op: '>=', value: 300 }, note: 'The HLD\'s pilot size. The baseline runs lower: see docs/MODEL.md, "Chilled space".' });
 rate('poolingFactor', 'Y2', 'Pooling factor (orders per trip)', 'delivery', 'n', 'docs', 'up', ['tripOrders'], ['trips'], 'orders on trips', 'trips', 'HLD p.18; docs/DESIGN.md:575', { hld: { op: '>=', value: 4 }, note: 'The HLD target is at peak.' });
-def('vehicleLoad', 'H8', 'Vehicle load factor', 'delivery', '%', 'sim', 'up', 'kg carried ÷ (trips × vehicle capacity)', 'HLD p.18; capacity 25 kg is an ASSUMPTION',
-  (c) => ratio(c.d('tripKg'), c.d('trips') * c.s.p.vehicleKg), { hld: { op: '>=', value: 0.8 } });
+def('vehicleLoad', 'H8', 'Vehicle load factor', 'delivery', '%', 'sim', 'up', 'kg carried ÷ (trips × vehicle payload)', 'HLD p.18; payloads in engine/rules/vehicles.ts (scooter 25 kg ASSUMPTION; cart 50 kg and auto 300 kg from the exam)',
+  (c) => { const kg = c.hubs.length ? c.hubs.reduce((x, h) => x + vehicleOf(h.p.vehicleKind).payloadKg, 0) / c.hubs.length : 25; return ratio(c.d('tripKg'), c.d('trips') * kg); }, { hld: { op: '>=', value: 0.8 } });
 rate('coverage', 'N6', 'Coverage (lookups served)', 'network', '%', 'code', 'up', ['lookupsServed'], ['lookups'], 'lookups inside a zone that is serving', 'all lookups', 'app/modules/network_planning/service.py; HLD p.18', { hld: { op: '>=', value: 0.85 } });
 rate('qcRejection', 'F4', 'QC rejection rate', 'farm', '%', 'code', 'down', ['rejectedG'], ['receivedG'], 'rejected kg', 'received kg', 'app/modules/farms/service.py:95-104; HLD p.18', { window: 'run', hld: { op: '<=', value: 0.08 } });
 rate('onTime', 'H11', 'On-time delivery', 'delivery', '%', 'sim', 'up', ['onTime'], ['stopsDelivered'], 'delivered within the promise', 'delivered', 'HLD p.18; the 50-minute promise is an ASSUMPTION', { hld: { op: '>=', value: 0.95 } });
@@ -243,8 +244,20 @@ def('poolingSaving', 'Y3c', 'km saved by pooling', 'delivery', '%', 'docs', 'up'
 def('unitsWasted', 'Y4', 'Units wasted', 'delivery', 'n', 'docs', 'down', 'units written off as expiry or damage + units in bags that came back [design]', 'docs/DESIGN.md:576',
   (c) => c.d('writeOffExpiry') + c.d('writeOffDamage') + c.d('unitsReturned'), { window: 'run' });
 rate('agentUtil', 'Z7', 'Agent utilisation', 'delivery', '%', 'gap', 'none', ['agentBusySeconds'], ['agentShiftSeconds'], 'time on trips', 'time on duty', 'gap');
-def('deliveryCost', 'X5', 'Delivery cost per order (estimate)', 'money', 'INR', 'sim', 'down', 'agent hours on duty × cost per hour ÷ stops', 'ASSUMPTION: agent cost per hour',
-  (c) => ratio((c.d('agentShiftSeconds') / 3600) * c.s.p.agentCostPerHour, c.d('stops')));
+const deliverySpend = (c: Ctx) => c.d('agentPay') + c.d('vehicleCost') + c.d('energyCost');
+const spendParts = (den: CounterName, denLabel: string) => (c: Ctx) => ({ num: deliverySpend(c), den: c.d(den), numLabel: 'agent pay + vehicle wear and upkeep + electricity (INR)', denLabel });
+def('deliveryCost', 'X5', 'Delivery cost per order (estimate)', 'money', 'INR', 'sim', 'down', '(agent pay + vehicle capex ÷ life + upkeep + kWh × tariff) ÷ stops',
+  'ASSUMPTION: agent cost per hour; vehicles in engine/rules/vehicles.ts; Rs 7.02/kWh (Chhattisgarh EV tariff 2025-26)',
+  (c) => ratio(deliverySpend(c), c.d('stops')), {}, spendParts('stops', 'stops made'));
+def('costPerKg', 'X10', 'Delivery cost per kg', 'money', 'INR', 'sim', 'down', 'the same spend ÷ kg delivered', 'exam A3: "the estimated cost of delivering 1 kg"',
+  (c) => ratio(deliverySpend(c), c.d('kgDelivered')), {}, spendParts('kgDelivered', 'kg delivered'));
+rate('kgPerAgentDay', 'X11', 'kg delivered per agent-day', 'delivery', 'kg', 'sim', 'up', ['kgDelivered'], ['agentShiftSeconds'], 'kg delivered', 'agent-days on duty (16 h)', 'simulator', {}, 16 * 3600);
+rate('chargeShare', 'X12', 'Agent time spent charging', 'delivery', '%', 'sim', 'down', ['chargeSeconds'], ['agentShiftSeconds'], 'seconds on charge', 'seconds on duty', 'simulator: range in engine/rules/vehicles.ts');
+tally('charges', 'X13', 'Charges during the day', 'delivery', 'n', 'sim', 'down', ['charges'], 'times a vehicle went on charge because it could not make the next trip', 'simulator');
+tally('overRange', 'X14', 'Trips longer than a full charge', 'delivery', 'n', 'sim', 'down', ['overRange'], 'trips planned longer than the vehicle\'s range (they still go)', 'simulator');
+rate('energyPerOrder', 'X15', 'Electricity per order', 'delivery', 'n', 'sim', 'down', ['energyKWh'], ['stops'], 'kWh used', 'stops made', 'kWh per km in engine/rules/vehicles.ts (ASSUMPTION)');
+state('rangeLeft', 'X16', 'Lowest charge left now', 'delivery', 'km', 'sim', 'up', 'the fewest road km any agent has left', 'simulator',
+  (c) => { let m: number | null = null; for (const h of c.hubs) for (const a of h.agents) if (!a.leaving) m = m === null ? a.kmLeft : Math.min(m, a.kmLeft); return m; });
 
 // =========================================================================== supply and forecast
 def('dailySales', 'S1', 'Units sold a day', 'supply', 'n', 'code', 'up', 'units sold ÷ days', 'app/modules/forecasting/service.py', (c) => c.d('unitsSold') / c.days, { window: 'run' });

@@ -2,16 +2,27 @@
 // the customer's four-digit code. Rules from app/modules/delivery/service.py; times and movement are the
 // simulator's (the code has no travel), set by the ASSUMPTIONS in params.ts.
 import { distanceKm } from '../geo/distance';
-import { due, oneLoad, route } from '../rules/pooling';
+import { due } from '../rules/pooling';
+import { chargeMinutes, loadWithin, planRoute, rangeKm, speedKmh, vehicleOf } from '../rules/vehicles';
 import { doorCode } from '../rules/doorcode';
 import type { Agent, Hub, Order, Trip } from '../model/types';
+import { DAY, HOUR } from './time';
 import { resumeBlockedPackers } from './picking';
 import type { Sim } from './sim';
 
 export function startDelivery(s: Sim): void {
   // The trip timer: forms what is due at every hub with a free agent (delivery/service.py:151-156; config.py:165).
   s.every(() => s.p.deliveryCheckS, () => { for (const hub of s.hubs) if (hub.waiting.length) formTrips(s, hub); });
+  // Every vehicle is charged overnight at the hub and starts the day full (ASSUMPTION).
+  const morning = () => {
+    for (const hub of s.hubs) { const full = fullKm(hub); for (const a of hub.agents) if (!a.trip && a.state !== 'charging') a.kmLeft = full; }
+    s.at((s.day + 1) * DAY + 6 * HOUR - 60, morning);
+  };
+  s.at(6 * HOUR - 60, morning);
 }
+
+/** Road km on a full charge for this hub's vehicles. */
+export function fullKm(hub: Hub): number { return rangeKm(vehicleOf(hub.p.vehicleKind), hub.p.batteryHealth); }
 
 export function resizeAgents(s: Sim, hub: Hub): void {
   const want = Math.round(hub.p.agents);
@@ -20,7 +31,7 @@ export function resizeAgents(s: Sim, hub: Hub): void {
     const back = hub.agents.find((a) => a.leaving);
     if (back) { back.leaving = false; continue; }
     hub.agents.push({ id: ++s.ids.staff, hubId: hub.id, onDuty: true, freeSince: s.t, trip: null, leaving: false,
-      x0: hub.x, z0: hub.z, x1: hub.x, z1: hub.z, t0: s.t, t1: s.t, state: 'idle' });
+      x0: hub.x, z0: hub.z, x1: hub.x, z1: hub.z, t0: s.t, t1: s.t, state: 'idle', kmLeft: fullKm(hub) });
   }
   for (let i = staying.length - 1; i >= want; i--) staying[i].leaving = true;
   hub.agents = hub.agents.filter((a) => !(a.leaving && a.trip === null));
@@ -30,7 +41,9 @@ export function resizeAgents(s: Sim, hub: Hub): void {
  *  agent comes on duty or finishes a trip, and on the timer. Source: delivery/service.py:122-148. */
 export function formTrips(s: Sim, hub: Hub): void {
   if (hub.status === 'closed') return;                           // a closed hub's packed orders wait (SIM_SPEC C13)
-  const rule = { poolMinOrders: hub.p.poolMinOrders, poolMaxWaitMin: hub.p.poolMaxWaitMin, tripMaxOrders: Math.round(hub.p.tripMaxOrders), roadFactor: hub.p.roadFactor };
+  const v = vehicleOf(hub.p.vehicleKind), full = fullKm(hub);
+  // A trip takes the vehicle's own stop limit when it has one (an auto), else the code's TRIP_MAX_ORDERS.
+  const rule = { poolMinOrders: hub.p.poolMinOrders, poolMaxWaitMin: hub.p.poolMaxWaitMin, tripMaxOrders: Math.round(v.maxStops || hub.p.tripMaxOrders), roadFactor: hub.p.roadFactor };
   for (;;) {
     const queue = hub.waiting;                                   // by (packed_at, id): orders are appended as they are packed
     if (!due(queue.map((o) => ({ packedAt: o.tPacked })), s.t, rule)) break;
@@ -41,8 +54,13 @@ export function formTrips(s: Sim, hub: Hub): void {
       if (!agent || a.freeSince < agent.freeSince! || (a.freeSince === agent.freeSince && a.id < agent.id)) agent = a;
     }
     if (!agent) break;
-    const load = oneLoad(hub, queue, rule.tripMaxOrders);
-    const { stops, km } = route(hub, load, rule.roadFactor);
+    const load = loadWithin(hub, queue, rule.tripMaxOrders, v.payloadKg);
+    const { stops, km } = planRoute(hub, load, rule.roadFactor);
+    // Range: a vehicle that cannot make the round trip on what is left goes on charge first, and the trip waits for
+    // the next free agent. A trip longer than a full charge still goes (counted), so no order waits for ever.
+    agent.kmLeft = Math.min(agent.kmLeft, full);
+    if (agent.kmLeft < km && agent.kmLeft < full) { charge(s, hub, agent, full); continue; }
+    if (km > full) s.count(hub, 'overRange');
     const trip: Trip = { id: ++s.ids.trip, hubId: hub.id, agent, status: 'assigned', km, createdAt: s.t, leftAt: 0, doneAt: 0, at: 0,
       stops: stops.map((order, i) => ({ order, seq: i + 1, status: 'waiting', tries: 0, reason: '' })) };
     hub.waiting = queue.filter((o) => !load.includes(o));
@@ -54,7 +72,7 @@ export function formTrips(s: Sim, hub: Hub): void {
       twin += 2 * distanceKm(hub.lat, hub.lng, o.lat, o.lng) * rule.roadFactor;     // the same order on a trip of its own
     }
     s.count(hub, 'trips'); s.count(hub, 'tripOrders', stops.length); s.count(hub, 'tripKm', km); s.count(hub, 'twinKm', twin); s.count(hub, 'tripKg', kg);
-    s.sample(hub, 'ordersPerTrip', stops.length); s.sample(hub, 'tripKm', km); s.sample(hub, 'loadFactor', kg / hub.p.vehicleKg);
+    s.sample(hub, 'ordersPerTrip', stops.length); s.sample(hub, 'tripKm', km); s.sample(hub, 'loadFactor', kg / v.payloadKg);
     s.emit('trip.formed', hub, `trip ${trip.id} at ${hub.code}: ${stops.length} orders, ${km} km, agent ${agent.id}`);
     loadBag(s, hub, trip, 0);
   }
@@ -78,9 +96,27 @@ function loadBag(s: Sim, hub: Hub, trip: Trip, i: number): void {
   });
 }
 
+/** Put an agent's vehicle on charge at the hub: it is not free until the charge is done. */
+function charge(s: Sim, hub: Hub, a: Agent, full: number): void {
+  const v = vehicleOf(hub.p.vehicleKind);
+  const seconds = Math.max(60, chargeMinutes(v, a.kmLeft, full, hub.p.swapMin) * 60);
+  a.freeSince = null; a.state = 'charging'; a.t0 = s.t; a.t1 = s.t + seconds;
+  s.count(hub, 'charges'); s.count(hub, 'chargeSeconds', seconds);
+  s.emit('vehicle.charging', hub, `agent ${a.id} at ${hub.code} charging for ${Math.round(seconds / 60)} min (${a.kmLeft.toFixed(1)} km left)`);
+  s.at(a.t1, () => {
+    a.kmLeft = fullKm(hub); a.state = 'idle';
+    if (a.leaving) { hub.agents = hub.agents.filter((x) => x !== a); return; }
+    a.freeSince = s.t; formTrips(s, hub);
+  });
+}
+
 function leg(s: Sim, hub: Hub, a: Agent, x1: number, z1: number, straightKm: number, state: Agent['state'], then: () => void): void {
-  // ASSUMPTION: riding speed on road km (params.rideKmh); road km = straight x ROAD_FACTOR (config.py:163).
-  const seconds = ((straightKm * hub.p.roadFactor) / hub.p.rideKmh) * 3600;
+  // ASSUMPTION: riding speed on road km (params.rideKmh, capped by the vehicle's own top speed); road km = straight x
+  // ROAD_FACTOR (config.py:163). Each road km comes off the charge and uses the vehicle's energy.
+  const v = vehicleOf(hub.p.vehicleKind), roadKm = straightKm * hub.p.roadFactor;
+  const seconds = (roadKm / speedKmh(v, hub.p.rideKmh)) * 3600;
+  a.kmLeft -= roadKm;
+  s.count(hub, 'energyKWh', roadKm * v.kWhPerKm); s.count(hub, 'energyCost', roadKm * v.kWhPerKm * hub.p.inrPerKWh);
   a.x0 = a.x1; a.z0 = a.z1; a.x1 = x1; a.z1 = z1; a.t0 = s.t; a.t1 = s.t + seconds; a.state = state;
   s.at(a.t1, then);
 }
@@ -117,7 +153,7 @@ function atDoor(s: Sim, hub: Hub, trip: Trip, i: number): void {
     if (!reason) {
       stop.status = 'delivered'; order.status = 'delivered';
       hub.phys.out -= order.units; hub.phys.delivered += order.units;
-      s.count(hub, 'stopsDelivered'); s.count(hub, 'unitsDelivered', order.units);
+      s.count(hub, 'stopsDelivered'); s.count(hub, 'unitsDelivered', order.units); s.count(hub, 'kgDelivered', order.kg);
       const minutes = (s.t - order.tPaid) / 60;
       s.sample(hub, 'orderToDoor', minutes);
       if (minutes <= hub.p.onTimeMin) s.count(hub, 'onTime');

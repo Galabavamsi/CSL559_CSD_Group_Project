@@ -49,7 +49,8 @@ export interface Picker {
 export interface Receiver { id: number; hubId: number; state: 'idle' | 'weighing' | 'putaway'; lot: DockLot | null; leaving: boolean; t0: number; t1: number; binIdx: number }
 export interface Agent {
   id: number; hubId: number; onDuty: boolean; freeSince: number | null; trip: Trip | null; leaving: boolean;
-  x0: number; z0: number; x1: number; z1: number; t0: number; t1: number; state: 'idle' | 'loading' | 'riding' | 'door' | 'returning';
+  x0: number; z0: number; x1: number; z1: number; t0: number; t1: number; state: 'idle' | 'loading' | 'riding' | 'door' | 'returning' | 'charging';
+  kmLeft: number;               // road km left on this charge (rules/vehicles.ts)
 }
 export type StopStatus = 'waiting' | 'loaded' | 'delivered' | 'failed';
 export interface Stop { order: Order; seq: number; status: StopStatus; tries: number; reason: string }
