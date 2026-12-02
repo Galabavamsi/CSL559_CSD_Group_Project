@@ -328,6 +328,7 @@ export class Sim {
       if (key === 'pickers') { resizePickers(this, hub); kickPickers(this, hub); }
       else if (key === 'receivers') { resizeReceivers(this, hub); kickReceivers(this, hub); }
       else if (key === 'agents') { resizeAgents(this, hub); formTrips(this, hub); }
+      else if (key === 'vehicleKind' || key === 'fleetAuto' || key === 'fleetCart' || key === 'fleetBike' || key === 'batteryHealth') { resizeAgents(this, hub); formTrips(this, hub); }
       else if (key === 'randomSlotting') this.assignHomeBins(hub);
       else if (key === 'busyBacklog') this.refreshBusy(hub);
       else if (key === 'hubClosed') {

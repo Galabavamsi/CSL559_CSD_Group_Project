@@ -5,7 +5,7 @@ import { percentile } from './percentile';
 import type { CounterName, SampleName } from './counters';
 import type { Hub } from '../model/types';
 import { inRescue } from '../rules/rescue';
-import { vehicleOf } from '../rules/vehicles';
+import { KIND_KEY, VEHICLES } from '../rules/vehicles';
 import { daysLeft, isExpired } from '../rules/expiry';
 import { wapeByHub } from '../sim/supply';
 import type { Sim } from '../sim/sim';
@@ -135,7 +135,7 @@ def('ordersPerHubDay', 'H6', 'Orders per hub per day', 'customer', 'n', 'hld', '
   (c) => c.d('orders') / Math.max(1, c.hubs.length) / c.days, { window: 'run', hld: { op: '>=', value: 300 }, note: 'The HLD\'s pilot size. The baseline runs lower: see docs/MODEL.md, "Chilled space".' });
 rate('poolingFactor', 'Y2', 'Pooling factor (orders per trip)', 'delivery', 'n', 'docs', 'up', ['tripOrders'], ['trips'], 'orders on trips', 'trips', 'HLD p.18; docs/DESIGN.md:575', { hld: { op: '>=', value: 4 }, note: 'The HLD target is at peak.' });
 def('vehicleLoad', 'H8', 'Vehicle load factor', 'delivery', '%', 'sim', 'up', 'kg carried ÷ (trips × vehicle payload)', 'HLD p.18; payloads in engine/rules/vehicles.ts (scooter 25 kg ASSUMPTION; cart 50 kg and auto 300 kg from the exam)',
-  (c) => { const kg = c.hubs.length ? c.hubs.reduce((x, h) => x + vehicleOf(h.p.vehicleKind).payloadKg, 0) / c.hubs.length : 25; return ratio(c.d('tripKg'), c.d('trips') * kg); }, { hld: { op: '>=', value: 0.8 } });
+  (c) => ratio(c.d('tripKg'), c.d('tripCapKg')), { hld: { op: '>=', value: 0.8 } });
 rate('coverage', 'N6', 'Coverage (lookups served)', 'network', '%', 'code', 'up', ['lookupsServed'], ['lookups'], 'lookups inside a zone that is serving', 'all lookups', 'app/modules/network_planning/service.py; HLD p.18', { hld: { op: '>=', value: 0.85 } });
 rate('qcRejection', 'F4', 'QC rejection rate', 'farm', '%', 'code', 'down', ['rejectedG'], ['receivedG'], 'rejected kg', 'received kg', 'app/modules/farms/service.py:95-104; HLD p.18', { window: 'run', hld: { op: '<=', value: 0.08 } });
 rate('onTime', 'H11', 'On-time delivery', 'delivery', '%', 'sim', 'up', ['onTime'], ['stopsDelivered'], 'delivered within the promise', 'delivered', 'HLD p.18; the 50-minute promise is an ASSUMPTION', { hld: { op: '>=', value: 0.95 } });
@@ -272,6 +272,11 @@ rate('chargeShare', 'X12', 'Agent time spent charging', 'delivery', '%', 'sim', 
 tally('charges', 'X13', 'Charges during the day', 'delivery', 'n', 'sim', 'down', ['charges'], 'times a vehicle went on charge because it could not make the next trip', 'simulator');
 tally('overRange', 'X14', 'Trips longer than a full charge', 'delivery', 'n', 'sim', 'down', ['overRange'], 'trips planned longer than the vehicle\'s range (they still go)', 'simulator');
 rate('energyPerOrder', 'X15', 'Electricity per order', 'delivery', 'n', 'sim', 'down', ['energyKWh'], ['stops'], 'kWh used', 'stops made', 'kWh per km in engine/rules/vehicles.ts (ASSUMPTION)');
+for (const [i, k] of KIND_KEY.entries()) {
+  const name = VEHICLES[i].name;
+  rate(`tripShare_${k}`, `V${i + 1}a`, `Trips by ${name.toLowerCase()}`, 'delivery', '%', 'sim', 'none', [`trips_${k}` as CounterName], ['trips'], `trips made by ${name.toLowerCase()}`, 'trips', 'mixed fleet: engine/sim/delivery.ts (chooseAgent)');
+  rate(`costPerKg_${k}`, `V${i + 1}b`, `Cost per kg, ${name.toLowerCase()}`, 'money', 'INR', 'sim', 'down', [`spend_${k}` as CounterName], [`kg_${k}` as CounterName], `pay, vehicle and electricity for agents riding ${name.toLowerCase()}s`, `kg they delivered`, 'engine/rules/vehicles.ts');
+}
 state('rangeLeft', 'X16', 'Lowest charge left now', 'delivery', 'km', 'sim', 'up', 'the fewest road km any agent has left', 'simulator',
   (c) => { let m: number | null = null; for (const h of c.hubs) for (const a of h.agents) if (!a.leaving) m = m === null ? a.kmLeft : Math.min(m, a.kmLeft); return m; });
 

@@ -29,7 +29,13 @@ export const VEHICLES: readonly VehicleSpec[] = [
   { name: 'Electric auto', payloadKg: 300, rangeKm: 70, maxKmh: 25, maxStops: 25, chargeFullMin: 210, capexINR: 200000, lifeYears: 5,
     kWhPerKm: 0.12, upkeepPerDayINR: 50,
     source: 'Exam A3: Rs 2,00,000, 300 kg, 70 km a charge. ASSUMPTION: 25 stops a trip, 3.5 h to charge, 5 years' },
+  { name: 'Bicycle', payloadKg: 15, rangeKm: 9999, maxKmh: 14, maxStops: 3, chargeFullMin: 0, capexINR: 8000, lifeYears: 3,
+    kWhPerKm: 0, upkeepPerDayINR: 5,
+    source: 'ASSUMPTION: a cargo bicycle with a front basket and a rear box, 15 kg, 3 stops, about 14 km/h in town; no battery, so its range is the rider\'s (params.bikeMaxTripKm)' },
 ];
+/** Short names, used in counter names and on screen; the index is the vehicle kind. */
+export const KIND_KEY = ['scooter', 'cart', 'auto', 'bike'] as const;
+export type KindKey = (typeof KIND_KEY)[number];
 
 export function vehicleOf(kind: number): VehicleSpec {
   return VEHICLES[Math.max(0, Math.min(VEHICLES.length - 1, Math.round(kind)))];

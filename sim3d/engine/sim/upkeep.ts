@@ -2,7 +2,7 @@
 // and the planner that suggests new hub sites (Flow H).
 import { makeRng, type Rng } from '../core/rng';
 import { suggestSites } from '../rules/planning';
-import { vehicleDayCostINR, vehicleOf } from '../rules/vehicles';
+import { KIND_KEY, vehicleDayCostINR, vehicleOf } from '../rules/vehicles';
 import { ambientFactor, inColdFactor, outOfColdFactor } from '../rules/temperature';
 import { daysLeft, isExpired } from '../rules/expiry';
 import type { Hub, StockItem } from '../model/types';
@@ -161,7 +161,12 @@ function staffClock(s: Sim): void {
     // What a minute on duty costs: the agent's pay, and the vehicle's loss of value and upkeep spread over the 16
     // hours the hub is open (energy is counted per km, in delivery.ts).
     hub.c.add('agentPay', (onDuty * hub.p.agentCostPerHour) / 60);
-    hub.c.add('vehicleCost', (onDuty * vehicleDayCostINR(vehicleOf(hub.p.vehicleKind), 0, hub.p.inrPerKWh)) / (16 * 60));
+    for (const a of hub.agents) {
+      if (a.leaving) continue;
+      const v = vehicleDayCostINR(vehicleOf(a.kind), 0, hub.p.inrPerKWh) / (16 * 60);
+      hub.c.add('vehicleCost', v);
+      hub.c.add(`spend_${KIND_KEY[a.kind]}`, v + hub.p.agentCostPerHour / 60);
+    }
   }
 }
 
