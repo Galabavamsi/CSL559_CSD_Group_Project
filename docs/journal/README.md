@@ -33,3 +33,4 @@ from. They are raw material for the report, the documentation and blog posts, so
 | 2026-11-23 | [Bhilai gets hubs, the hub gets an intake screen, and the app meets a real phone](2026-11-23-bhilai-hubs-intake-and-a-real-phone.md) | Opening a hub in one transaction; the receiver's screen; a keyboard fault only a phone could show |
 | 2026-11-23 | [The tests move to AWS](2026-11-23-ci-moves-to-aws.md) | GitHub stopped running checks; CodeBuild runs them; a deploy waits for them; a flaw the checking found |
 | 2026-11-23 | [Staging on AWS](2026-11-23-staging-on-aws.md) | First run on AWS; a password that would have expired before the demo; a forced failover; real prices |
+| 2026-12-01 | [A 3D working model of the hub network](2026-12-01-a-3d-working-model-of-the-hub-network.md) | An engine of its own with the Python's rules ported; every metric on screen; 27 ways to hinder one; Raipur as a third city |

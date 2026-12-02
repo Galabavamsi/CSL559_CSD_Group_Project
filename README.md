@@ -181,6 +181,7 @@ To deploy, `infra\deploy.ps1 -Env staging -Ref main` (about fifteen minutes; [`i
 | [`docs/journal/`](docs/journal/README.md) | See what was built each day, and what went wrong |
 | [`docs/handbook/`](docs/handbook/README.md) | Read the report |
 | [`docs/DEMO_ON_A_PHONE.md`](docs/DEMO_ON_A_PHONE.md), [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) | Show it: from phones; on the hub desk |
+| [`sim3d/README.md`](sim3d/README.md) | Show the hub network as a 3D working model: every metric, and what hindering one does to the rest |
 | [`infra/README.md`](infra/README.md), [`mobile/README.md`](mobile/README.md) | Run it on AWS; work on the phone app |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Make a change |
 | [`docs/history/`](docs/history/README.md) | See the university group project this began as |
