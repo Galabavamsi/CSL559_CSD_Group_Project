@@ -18,6 +18,8 @@ import { kickPickers, resizePickers, resumeBlockedPackers } from './picking';
 import { formTrips, resizeAgents, startDelivery } from './delivery';
 import { kickReceivers, nightlyPlanning, resizeReceivers, startSupply, demoTopUp } from './supply';
 import { startUpkeep } from './upkeep';
+import { startHouseholds, type Household } from './households';
+import { shopAsHousehold } from './customers';
 
 import { DAY, HOUR } from './time';
 export { DAY, HOUR };
@@ -46,6 +48,7 @@ export class Sim {
   listings: Listing[] = [];
   movers: Mover[] = [];
   trips: Trip[] = [];
+  households: Household[] = [];                  // household mode: every household, active or not
   recentOrders: Order[] = [];                    // a short ring, for drawing and "follow one order"
   countTasks: CountTask[] = [];
   misses = new Map<string, number>();            // turned-away lookups per H3 cell
@@ -70,7 +73,7 @@ export class Sim {
     this.rDeliver = makeRng(this.seed, 'deliver'); this.rShrink = makeRng(this.seed, 'shrink');
     this.rIntake = makeRng(this.seed, 'intake');
     this.buildWorld();
-    startCustomers(this); startDelivery(this); startSupply(this); startUpkeep(this);
+    startCustomers(this); startDelivery(this); startSupply(this); startUpkeep(this); startHouseholds(this, shopAsHousehold);
     nightlyPlanning(this);                       // as if run the evening before: sizes the first morning's lots
     this.every(60, () => { for (const h of this.hubs) h.c.snapshot(this.t); this.onSample?.(); }, 60);
   }

@@ -146,6 +146,12 @@ export const PARAM_DEFS = {
   itBlip: a(0, 'Requests failing in a database failover', 'case C27: measured 2 failed calls in 14 s', '', 0, 1, 0.05),
   coldDown: a(0, 'Cold room down', 'case C10; set per hub', '', 0, 1, 1),
   hubClosed: a(0, 'Hub closed', 'case C13; nothing in the code sets a hub closed', '', 0, 1, 1),
+  householdMode: a(0, 'Customers are households (agents)', 'off: customers are Poisson arrivals with no memory, as the HLD sizes them; on: households with pantries, habits, loyalty, churn and word of mouth (engine/sim/households.ts)', '', 0, 1, 1),
+  subShare: a(0.5, 'Households on a subscription', 'exam A3: half the users order on demand, half subscribe; used in household mode', '', 0, 1, 0.05),
+  hhPenetration: a(0.25, 'Share of households using us at the start', 'sets the market for word of mouth; not measured anywhere', '', 0.05, 0.9, 0.05),
+  bassP: a(0.0002, 'Word of mouth: joining on its own, a day', 'Bass p; no Indian estimate found, so set where joining roughly balances leaving', '', 0, 0.01, 0.0001),
+  bassQ: a(0.004, 'Word of mouth: joining because neighbours use us, a day', 'Bass q; no Indian estimate found', '', 0, 0.05, 0.001),
+  churnMult: a(1, 'Churn', 'a multiplier on each household\'s weekly chance of leaving (mean 1.5% a week, Beta(1.5, 98.5))', 'x', 0, 10, 0.5),
   motherLeadDays: a(1, 'Mother-hub lead time', 'case C25; the code has no truck travel', 'days', 0.5, 5, 0.5),
 } satisfies Record<string, ParamDef>;
 

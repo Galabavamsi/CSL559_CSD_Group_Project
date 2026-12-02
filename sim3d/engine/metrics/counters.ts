@@ -14,6 +14,7 @@ export const COUNTERS = [
   'trips', 'tripOrders', 'tripKm', 'twinKm', 'tripKg', 'tripSeconds', 'agentBusySeconds', 'agentShiftSeconds',
   'stops', 'stopsDelivered', 'stopsFailed', 'failNobodyHome', 'failRefused', 'failNotFound', 'failCodeLocked',
   'codeTries', 'codeWrong', 'onTime', 'bagsReturned', 'unitsDelivered', 'unitsOrderedDelivered', 'unitsReturned',
+  'hhElsewhere', 'hhUnserved', 'hhLetDown', 'hhLostToShop', 'hhPostponed', 'subOrders', 'hhChurned', 'hhAdopted',
   'kgDelivered', 'charges', 'chargeSeconds', 'overRange', 'energyKWh', 'energyCost', 'vehicleCost', 'agentPay',
   // farm and intake
   'lotsListed', 'lotsReceived', 'lotsNoShow', 'lotsInSlot', 'lotsRedirected', 'tooOld', 'noHubWithRoom',
@@ -33,7 +34,7 @@ export const CI = Object.fromEntries(COUNTERS.map((n, i) => [n, i])) as Record<C
 export const NC = COUNTERS.length;
 
 export const SAMPLES = ['toPack', 'claimToPack', 'toRider', 'queueWait', 'orderToDoor', 'dockToStock', 'tripMinutes',
-  'farmToDoorH', 'ordersPerTrip', 'tripKm', 'loadFactor', 'packSeconds'] as const;
+  'farmToDoorH', 'ordersPerTrip', 'tripKm', 'loadFactor', 'packSeconds', 'orderGapDays'] as const;
 export type SampleName = (typeof SAMPLES)[number];
 const RING = 4096;
 

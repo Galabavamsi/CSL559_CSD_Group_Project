@@ -31,6 +31,7 @@ export interface Order {
   lines: Line[]; status: OrderStatus; hold: Hold; job: Job | null; trip: Trip | null;
   units: number; kg: number; value: number; etaQuoteMin: number; crateSlot: number;
   tPaid: number; tPacked: number; tPooled: number; tOut: number; tDone: number; harvestT: number; farmId: number;
+  hh?: number;                  // the household that placed it, in household mode (sim/households.ts)
 }
 export type JobState = 'created' | 'picking' | 'packed' | 'handed_over' | 'cancelled';
 export type TaskStatus = 'pending' | 'picked' | 'short' | 'reallocated' | 'cancelled' | 'substituted';

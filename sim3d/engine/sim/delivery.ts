@@ -9,6 +9,7 @@ import type { Agent, Hub, Order, Trip } from '../model/types';
 import { DAY, HOUR } from './time';
 import { resumeBlockedPackers } from './picking';
 import type { Sim } from './sim';
+import { delivered as householdDelivered } from './households';
 
 export function startDelivery(s: Sim): void {
   // The trip timer: forms what is due at every hub with a free agent (delivery/service.py:151-156; config.py:165).
@@ -157,10 +158,12 @@ function atDoor(s: Sim, hub: Hub, trip: Trip, i: number): void {
       const minutes = (s.t - order.tPaid) / 60;
       s.sample(hub, 'orderToDoor', minutes);
       if (minutes <= hub.p.onTimeMin) s.count(hub, 'onTime');
+      if (order.hh !== undefined) householdDelivered(s, order, true, minutes <= hub.p.onTimeMin, order.job!.unitsOrdered);
       if (Number.isFinite(order.harvestT)) s.sample(hub, 'farmToDoorH', (s.t - order.harvestT) / 3600);
     } else {
       stop.status = 'failed'; stop.reason = reason; order.status = 'delivery_failed';
       s.count(hub, 'stopsFailed');
+      if (order.hh !== undefined) householdDelivered(s, order, false, false, order.job!.unitsOrdered);
       s.count(hub, reason === 'nobody_home' ? 'failNobodyHome' : reason === 'refused' ? 'failRefused' : reason === 'not_found' ? 'failNotFound' : 'failCodeLocked');
     }
     if (i + 1 < trip.stops.length) { ride(s, hub, trip, i + 1); return; }

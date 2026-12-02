@@ -8,6 +8,7 @@ const GROUPS = ['Preset', 'Supply', 'Hub', 'Demand', 'Delivery', 'Planning', 'Pl
 const GROUP_NAME: Record<string, string> = { Preset: 'Presets', Supply: 'Supply side (farmers)', Hub: 'Inside the hub', Demand: 'Demand side (customers)', Delivery: 'Delivery side (agents)', Planning: 'Planning', Platform: 'Platform' };
 const SLIDER_GROUPS: [string, string[]][] = [
   ['Staff', ['pickers', 'receivers', 'agents', 'pickSpeed', 'receiverSpeed']],
+  ['Households (agents)', ['householdMode', 'subShare', 'churnMult', 'bassP', 'bassQ', 'hhPenetration']],
   ['Demand', ['demandMult', 'peakMult', 'newAreaMult', 'abandonRate', 'retryRate', 'cancelRate', 'requestRate']],
   ['Picking', ['walkStepS', 'scanS', 'packS', 'batchPickBacklog', 'batchSize', 'busyBacklog', 'stagingBags']],
   ['Delivery', ['poolMinOrders', 'poolMaxWaitMin', 'tripMaxOrders', 'rideKmh', 'doorMin', 'failRate', 'wrongCodeRate', 'onTimeMin', 'roadFactor']],

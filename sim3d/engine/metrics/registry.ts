@@ -164,6 +164,22 @@ rate('holdExpiryRate', 'Z1b', 'Hold expiry rate', 'customer', '%', 'gap', 'down'
 rate('cancellationRate', 'Z2', 'Cancellation rate', 'customer', '%', 'gap', 'down', ['ordersCancelled'], ['orders'], 'cancelled orders', 'paid orders', 'gap');
 rate('rescueShare', 'Z10', 'Share sold at the rescue price', 'customer', '%', 'gap', 'down', ['rescueUnitsSold'], ['unitsSold'], 'rescue units sold', 'units sold', 'gap', { window: 'run' });
 
+// =========================================================================== households (household mode only)
+const HH = 'engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3';
+const activeHh = (c: Ctx) => { const ids = new Set(c.hubs.map((h) => h.id)); return c.s.households.filter((h) => h.active && ids.has(h.hubId)); };
+const meanOf = (c: Ctx, f: (h: (typeof c.s.households)[number]) => number) => { const a = activeHh(c); return a.length && c.s.p.householdMode ? a.reduce((x, h) => x + f(h), 0) / a.length : null; };
+state('hhActive', 'A1', 'Households using us', 'customer', 'n', 'sim', 'up', 'households that have not left', HH,
+  (c) => (c.s.p.householdMode ? activeHh(c).length : null));
+state('peopleServed', 'A2', 'People served', 'customer', 'n', 'sim', 'up', 'people in the households that use us', HH,
+  (c) => (c.s.p.householdMode ? activeHh(c).reduce((x, h) => x + h.size, 0) : null), { note: 'How many people the network feeds some of their produce to. The exam\'s sizing (agents_and_sizing.md 2.1) is the whole need; this is the share that comes to us.' });
+state('hhSatisfaction', 'A3', 'Household satisfaction (mean)', 'customer', '%', 'sim', 'up', 'mean of each household\'s smoothed experience: 1 on time and complete, 0 a failed delivery', HH, (c) => meanOf(c, (h) => h.satisfaction));
+state('hhLoyalty', 'A4', 'Household loyalty (mean)', 'customer', '%', 'sim', 'up', 'mean loyalty, the habit term of the choice logit', HH, (c) => meanOf(c, (h) => h.loyalty));
+tally('hhChurned', 'A5', 'Households that left', 'customer', 'n', 'sim', 'down', ['hhChurned'], 'weekly chance θ ~ Beta(1.5, 98.5), × (1 + 3 × (1 − satisfaction))', 'Fader & Hardie 2007; ' + HH, { window: 'run' });
+tally('hhAdopted', 'A6', 'Households that joined', 'customer', 'n', 'sim', 'up', ['hhAdopted'], 'Bass: (p + q × A ÷ M) × (M − A) a day per area', 'Bass 1969; ' + HH, { window: 'run' });
+tally('hhLostToShop', 'A7', 'Shopping trips lost to another shop', 'customer', 'n', 'sim', 'down', ['hhLostToShop', 'hhElsewhere'], 'chose elsewhere by the logit, or went elsewhere after our shop failed them (56% of failures)', 'Gruen, Corsten & Bharadwaj 2002; ' + HH);
+rate('subShareOrders', 'A8', 'Orders from subscriptions', 'customer', '%', 'sim', 'none', ['subOrders'], ['orders'], 'subscription orders', 'paid orders', HH);
+pct('orderGapDays', 'A9', 'Days between a household\'s orders (median)', 'customer', 'days', 'sim', 'orderGapDays', 0.5, 'time between two paid orders of one household, median', HH, { window: 'run' });
+
 // =========================================================================== inventory
 state('onHand', 'I1', 'Units on hand', 'inventory', 'n', 'code', 'none', 'sum of on hand', 'app/modules/inventory/service.py', onHand);
 state('reserved', 'I1b', 'Units held or promised', 'inventory', 'n', 'code', 'none', 'sum of reserved', 'app/modules/inventory/service.py', (c) => sumHubs(c, (h) => h.levels.reduce((x, l) => x + l.reserved, 0)));
