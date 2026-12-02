@@ -179,7 +179,7 @@ describe('the cold-room label shows the ageing the engine uses (found by eye in 
     e.runUntil(e.now() + 600);
     const snap = hubSnap(e, hub.id)!;
     expect(snap.cold).toBe(true);
-    expect(snap.coldAging).toBe(hub.p.coldAging);
-    expect(snap.coldAging).toBe(8);                                 // params.ts default (MODEL.md, decision 5)
+    expect(snap.coldAging).toBeCloseTo(7.8, 1);                     // Q10 2.2 from 4 °C to 30 °C (rules/temperature.ts)
+    
   });
 });

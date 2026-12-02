@@ -11,8 +11,9 @@ const SLIDER_GROUPS: [string, string[]][] = [
   ['Demand', ['demandMult', 'peakMult', 'newAreaMult', 'abandonRate', 'retryRate', 'cancelRate', 'requestRate']],
   ['Picking', ['walkStepS', 'scanS', 'packS', 'batchPickBacklog', 'batchSize', 'busyBacklog', 'stagingBags']],
   ['Delivery', ['poolMinOrders', 'poolMaxWaitMin', 'tripMaxOrders', 'rideKmh', 'doorMin', 'failRate', 'wrongCodeRate', 'onTimeMin', 'roadFactor']],
+  ['Vehicles', ['vehicleKind', 'batteryHealth', 'swapMin', 'inrPerKWh', 'agentCostPerHour']],
   ['Farms and intake', ['supplyMult', 'noShowRate', 'lateMeanMin', 'rejectMean', 'harvestAgeDays', 'requestMargin', 'farmAcceptRate', 'weighBaseMin', 'putawayS', 'hubCapacityKg']],
-  ['Stock', ['holdMinutes', 'shrinkPerDay', 'coldAging', 'rescueDiscount', 'rescueBoost', 'safetyBuffer', 'countsPerDay', 'forecastBias']],
+  ['Stock', ['holdMinutes', 'shrinkPerDay', 'q10', 'ambientC', 'coldRoomC', 'rescueDiscount', 'rescueBoost', 'safetyBuffer', 'countsPerDay', 'forecastBias']],
 ];
 
 function CaseRow({ id }: { id: string }) {

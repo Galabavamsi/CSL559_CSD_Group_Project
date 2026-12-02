@@ -14,7 +14,7 @@ export interface Bin { idx: number; code: string; zone: Zone; walkSeq: number; c
 export interface Batch {
   id: number; code: string; skuId: number; hubId: number; harvestDay: number; harvestT: number;
   expiryDay: number;            // the last day it may be sold (India date as a day number)
-  lifeLostS: number;            // extra ageing carried over, while outside the cold (ASSUMPTION, params.coldAging)
+  lifeLostS: number;            // extra ageing carried over, while outside the cold (Q10 at the temperature it sat at: rules/temperature.ts)
   grade: 'A' | 'B' | 'C'; farmId: number; flaggedDay: number;
 }
 /** Stock of one batch in one bin. `qty` is what the system believes; `shelf` is what is really there. They differ

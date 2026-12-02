@@ -3,6 +3,7 @@
 import { makeRng, type Rng } from '../core/rng';
 import { suggestSites } from '../rules/planning';
 import { vehicleDayCostINR, vehicleOf } from '../rules/vehicles';
+import { ambientFactor, inColdFactor, outOfColdFactor } from '../rules/temperature';
 import { daysLeft, isExpired } from '../rules/expiry';
 import type { Hub, StockItem } from '../model/types';
 import { ageBatch } from './supply';
@@ -65,18 +66,26 @@ function shrink(s: Sim): void {
   }
 }
 
-/** ASSUMPTION (case C10): while a hub's cold room is down, its chilled stock ages params.coldAging times as fast,
- *  and so do chilled packs waiting on any dock. */
+/** Chilled stock ages by Q10 (rules/temperature.ts): in the cold room at 1× when it holds 4 °C, faster when it runs
+ *  warm, and at room temperature while it is down (case C10). Chilled packs waiting on any dock age at room
+ *  temperature, and ambient stock ages faster in a heat wave. Runs every 10 minutes. */
 function coldRoom(s: Sim): void {
   for (const hub of s.hubs) {
-    const extra = (hub.p.coldAging - 1) * 600;
+    const extraIn = (inColdFactor(hub) - 1) * 600, extra = (outOfColdFactor(hub) - 1) * 600;
     const seen = new Set<number>();
-    if (hub.p.coldDown) for (const item of hub.items) {
+    if (extraIn > 0) for (const item of hub.items) {
       if (item.qty <= 0 || s.skus[item.skuId].zone !== 'chilled' || seen.has(item.batch.id)) continue;
-      seen.add(item.batch.id); ageBatch(item.batch, extra);
+      seen.add(item.batch.id); ageBatch(item.batch, extraIn);
     }
     for (const lot of hub.dock) if (lot.batch && lot.unitsLeft > 0 && s.skus[lot.listing.skuId].zone === 'chilled' && !seen.has(lot.batch.id)) {
       seen.add(lot.batch.id); ageBatch(lot.batch, extra);
+    }
+    // Ambient produce (onion, potato, banana) is taken to keep its catalogue shelf life at up to 30 °C; in a heat wave
+    // it ages by Q10 above that (ASSUMPTION: rules/temperature.ts, AMBIENT_REF_C).
+    const extraAmb = (ambientFactor(hub) - 1) * 600;
+    if (extraAmb > 0) for (const item of hub.items) {
+      if (item.qty <= 0 || s.skus[item.skuId].zone !== 'ambient' || seen.has(item.batch.id)) continue;
+      seen.add(item.batch.id); ageBatch(item.batch, extraAmb);
     }
   }
 }

@@ -1,6 +1,7 @@
-// The 27 hindrance cases of SIM_SPEC section 6, each defined as lever settings with a default duration, the three
-// combined presets, and the "stress this metric" mapping (SIM_SPEC 6.7). Nothing here scripts an effect: a case
-// only changes settings, and every effect has to emerge from the rules.
+// The hindrance cases: the 27 of SIM_SPEC section 6 and five added with vehicles and temperature (C28-C32), each
+// defined as lever settings with a default duration; the three combined presets; and the "stress this metric"
+// mapping (SIM_SPEC 6.7). Nothing here scripts an effect: a case only changes settings, and every effect has to
+// emerge from the rules.
 import type { ParamKey } from '../params';
 
 export interface CaseLever { key: ParamKey; value: number; hub?: string }      // hub: a hub code, or omitted for every hub
@@ -72,6 +73,17 @@ export const CASES: CaseDef[] = [
     up: ['relayLag', 'outageLost'], down: ['ordersPerHour'], levers: [{ key: 'itDown', value: 1 }], hours: 1 / 3 },
   { id: 'C27', name: 'Database failover', group: 'Platform', lever: 'A blip: a few calls fail for 14 s', what: 'Almost nothing changes: shows resilience.',
     up: [], down: [], levers: [{ key: 'itBlip', value: 0.5 }], hours: 14 / 3600 },
+  // ---- added with vehicles and temperature (sim3d-brief/research/agents_and_sizing.md)
+  { id: 'C28', name: 'Cold room running warm', group: 'Hub', lever: `Cold room 4 °C → 12 °C at ${COLD} for a day`, what: 'The room still works, but chilled stock ages about 1.9× as fast (Q10).',
+    up: ['rescueShare'], down: [], levers: [{ key: 'coldRoomC', value: 12, hub: COLD }], hours: 24 },
+  { id: 'C29', name: 'Heat wave', group: 'Hub', lever: 'Room temperature 30 °C → 42 °C for 2 days', what: 'Ambient produce on open shelves and chilled lots on the dock age faster (Q10).',
+    up: ['rescueShare', 'nearExpiryUnits', 'rescueUnits'], down: [], levers: [{ key: 'ambientC', value: 42 }], hours: 48 },
+  { id: 'C30', name: 'No battery swap', group: 'Delivery', lever: 'Swap station 3 min → none: plug charging only', what: 'Scooters that run flat wait hours at the plug; fewer agents are free.',
+    up: ['chargeShare', 'packedToRiderP90', 'lateBags'], down: ['onTime'], levers: [{ key: 'swapMin', value: 0 }], hours: 24 },
+  { id: 'C31', name: 'Battery carts', group: 'Delivery', lever: 'Scooters → the exam\'s battery carts (50 kg, 40 km, 20 km/h), plug charging', what: 'Slower trips and charging stops; cheaper vehicles.',
+    up: ['chargeShare', 'charges', 'tripMinutes', 'orderToDoorP50'], down: ['onTime'], levers: [{ key: 'vehicleKind', value: 1 }, { key: 'swapMin', value: 0 }], hours: 24 },
+  { id: 'C32', name: 'Electric autos', group: 'Delivery', lever: 'Scooters → electric autos (300 kg, 25 stops); trips wait for 12 orders or 30 min', what: 'Big pooled trips: fewer km per order, longer waits at the door.',
+    up: ['poolingFactor', 'tripMinutes', 'energyPerOrder', 'costPerKg'], down: ['kmPerOrder', 'onTime'], levers: [{ key: 'vehicleKind', value: 2 }, { key: 'poolMinOrders', value: 12 }, { key: 'poolMaxWaitMin', value: 30 }], hours: 24 },
   { id: 'P1', name: 'Diwali evening in the rain', group: 'Preset', lever: 'Festival rush + monsoon evening', what: 'C14 and C20 together.', up: [], down: [], levers: [], hours: 6, parts: ['C14', 'C20'] },
   { id: 'P2', name: 'Bad morning', group: 'Preset', lever: 'Farmer no-shows + receiver shortage', what: 'C1 and C6 together.', up: [], down: [], levers: [], hours: 24, parts: ['C1', 'C6'] },
   { id: 'P3', name: 'Hot day', group: 'Preset', lever: 'Bad batch + cold-room failure', what: 'C4 and C10 together.', up: [], down: [], levers: [], hours: 24, parts: ['C4', 'C10'] },
@@ -93,4 +105,5 @@ export const STRESS: Record<string, string> = {
   coverage: 'C13', misses: 'C13', hubsOpen: 'C13', unmetDemand: 'C16', requests: 'C16',
   holdConversion: 'C17', holdsExpired: 'C17', holdExpiryRate: 'C18', holdRefused: 'C14',
   transfersOnTime: 'C25', relayLag: 'C26', outageLost: 'C26', sinceLastEvent: 'C26',
+  chargeShare: 'C30', rangeLeft: 'C30', charges: 'C31', costPerKg: 'C32', deliveryCost: 'C32', energyPerOrder: 'C32',
 };
