@@ -110,9 +110,10 @@ Reports are written to `reports/`. A baseline day for all seven hubs takes under
 npm test
 ```
 
-85 tests: the ported rules against the Python's answers (zones, pooling, routing, door code, rescue price, intake,
-forecast, planning); determinism; the invariants checked every simulated minute, including under random levers; and
-the directional test for each case (SIM_SPEC 10.3); and 13 tests that pin the defects a fresh review found.
+87 tests: the ported rules against the Python's answers (zones, pooling, routing, door code, rescue price, intake,
+forecast, planning); determinism; the invariants checked every simulated minute, including under random levers;
+the directional test for each case (SIM_SPEC 10.3); 13 tests that pin the defects a fresh review found; and 2 that
+pin faults found by eye in the guided demo.
 
 ```bash
 npm run build && npx playwright install chromium && npx playwright test

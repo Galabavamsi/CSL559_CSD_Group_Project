@@ -107,7 +107,7 @@ export function heat(e: Engine): { cells: string[]; weight: Float32Array; sites:
 }
 
 export interface HubSnap {
-  id: number; code: string; status: string; cold: boolean; t: number;
+  id: number; code: string; status: string; cold: boolean; coldAging: number; t: number;
   bins: { units: number; cap: number; near: number; rescue: number; items: { item: string; units: number; daysLeft: number }[] }[];
   pickers: { id: number; state: string; fromSeq: number; toSeq: number; t0: number; t1: number; totes: string; leaving: boolean }[];
   receivers: { id: number; state: string; binIdx: number; t0: number; t1: number; item: string }[];
@@ -132,7 +132,7 @@ export function hubSnap(e: Engine, hubId: number): HubSnap | null {
   const crate = new Uint8Array(cap);
   for (let i = 0; i < cap; i++) { const o = hub.crate[i]; crate[i] = !o ? 0 : o.status === 'pooled' ? 2 : 1; }
   return {
-    id: hub.id, code: hub.code, status: hub.status, cold: !!hub.p.coldDown, t: s.t, bins,
+    id: hub.id, code: hub.code, status: hub.status, cold: !!hub.p.coldDown, coldAging: hub.p.coldAging, t: s.t, bins,
     pickers: hub.pickers.map((p) => ({ id: p.id, state: p.state, fromSeq: p.fromSeq, toSeq: p.toSeq, t0: p.t0, t1: p.t1, totes: p.jobs.map((j) => j.tote).join(''), leaving: p.leaving })),
     receivers: hub.receivers.map((r) => ({ id: r.id, state: r.state, binIdx: r.binIdx, t0: r.t0, t1: r.t1, item: r.lot ? s.skus[r.lot.listing.skuId].item : '' })),
     dock: hub.dock.slice(0, 24).map((d) => ({ item: s.skus[d.listing.skuId].item, kg: d.listing.qtyG / 1000, units: d.units, left: d.unitsLeft, weighed: d.weighedAt > 0, busy: d.busy, waitedMin: (s.t - d.arrivedAt) / 60 })),
@@ -159,4 +159,13 @@ export function orderStory(e: Engine, orderId: string | null): { id: string; hub
   ].filter((x) => x.t > 0);
   return { id: o.id, hub: hub.code, status: o.status, x: o.x, z: o.z, farm: farm?.name ?? '', steps,
     lines: o.lines.map((l) => `${l.qty} × ${s.skus[l.skuId].name} at ₹${l.unitPrice}`) };
+}
+
+/** What the "follow one order" card shows, and the order to ask for next time. `follow` is undefined while the card
+ *  is closed, null for "the next order to be paid", or an order id. The order found is kept from then on, so the card
+ *  follows it to the door instead of jumping to each newer paid order. */
+export function followStory(e: Engine, follow: string | null | undefined): { story: ReturnType<typeof orderStory>; follow: string | null | undefined } {
+  if (follow === undefined) return { story: null, follow };
+  const story = orderStory(e, follow);
+  return { story, follow: story ? story.id : follow };
 }

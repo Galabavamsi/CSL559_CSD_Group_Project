@@ -307,7 +307,7 @@ export class HubView {
     });
     (this.coldRoom.material as THREE.MeshLambertMaterial).color.set(h.cold ? C.tomato : C.cold);
     (this.coldRoom.material as THREE.MeshLambertMaterial).opacity = h.cold ? 0.28 : 0.1;
-    this.lCold.element.textContent = h.cold ? 'Cold room DOWN: chilled stock ageing 4×' : 'Cold room (chilled)';
+    this.lCold.element.textContent = h.cold ? `Cold room DOWN: chilled stock ageing ${h.coldAging}×` : 'Cold room (chilled)';
     // pickers walk the aisle in walk_seq order; their totes ride with them
     let n = 0, tn = 0;
     for (const p of h.pickers) {

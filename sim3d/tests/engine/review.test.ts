@@ -5,6 +5,7 @@ import { checkInvariants } from '../../engine/invariants';
 import { errorSpread, weekdayAverage } from '../../engine/rules/forecast';
 import { onWayUnits } from '../../engine/sim/supply';
 import { PARAM_DEFS } from '../../engine/params';
+import { followStory, hubSnap } from '../../engine/snapshot';
 
 const metric = (id: string) => METRICS.find((m) => m.id === id)!;
 
@@ -149,5 +150,36 @@ describe('smaller findings', () => {
     e.runUntil(WARM_END + 6 * DAY);
     expect(e.sim.listings.length).toBeLessThan(900);
     expect(e.sim.movers.length).toBeLessThan(300);
+  });
+});
+
+describe('"follow one order" stays with one order to the door (found by eye in the guided demo, step 3)', () => {
+  test('newer paid orders do not take the card over before the first one is delivered', () => {
+    const e = new Engine({ seed: 42 });
+    e.runUntil(WARM_END + 3 * HOUR);                              // 08:00 on the first full day: an order paid most minutes
+    let f = followStory(e, null);
+    const first = f.story!.id;
+    const done = () => ['delivered', 'delivery_failed', 'cancelled'].includes(f.story!.status);
+    const t0 = e.now();
+    for (let t = t0 + 60; t <= t0 + 3 * HOUR && !done(); t += 60) {
+      e.runUntil(t);
+      f = followStory(e, f.follow);
+      expect(f.story!.id).toBe(first);
+    }
+    expect(done()).toBe(true);
+  });
+});
+
+describe('the cold-room label shows the ageing the engine uses (found by eye in the guided demo, step 6)', () => {
+  test('the hub picture carries the ageing factor while the cold room is down', () => {
+    const e = new Engine({ seed: 42 });
+    e.runUntil(WARM_END + 2 * HOUR);
+    const hub = e.hubByCode('BH-04')!;
+    e.applyCase('C10', 1, 12, hub.id);
+    e.runUntil(e.now() + 600);
+    const snap = hubSnap(e, hub.id)!;
+    expect(snap.cold).toBe(true);
+    expect(snap.coldAging).toBe(hub.p.coldAging);
+    expect(snap.coldAging).toBe(8);                                 // params.ts default (MODEL.md, decision 5)
   });
 });

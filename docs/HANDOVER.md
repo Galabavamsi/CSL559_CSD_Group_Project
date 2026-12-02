@@ -154,7 +154,7 @@ IIT Bhilai. The app and the pages then fail to connect. Mobile data works.
 | `docs/DEMO_ON_A_PHONE.md`, `docs/DEMO_SCRIPT.md` | How to show it: from phones; on the hub desk | |
 | `docs/EDGE_NODE.md` | A design note for an in-store computer that keeps working offline | Not built |
 | `docs/history/` | The group project's plan, each member's guide, their report, the old single-server deploy | Kept for the record; not current |
-| `sim3d/` | The 3D working model of the hub network: a TypeScript engine with the Python's rules ported, and a three.js app that runs offline | [`sim3d/README.md`](../sim3d/README.md); its 85 tests run there (`npm test`), not in `infra/test.ps1` |
+| `sim3d/` | The 3D working model of the hub network: a TypeScript engine with the Python's rules ported, and a three.js app that runs offline | [`sim3d/README.md`](../sim3d/README.md); its 87 tests run there (`npm test`), not in `infra/test.ps1` |
 | `sim3d-brief/` | The specification the 3D model was built from, and research notes that cite the code and the HLD | Cites `main` at `0a3211a` |
 | `CONTRIBUTING.md` | Branches, pull requests, checks, migrations | |
 | `docker-compose.yml`, `Dockerfile`, `Makefile` | Running locally; the image that AWS runs | |

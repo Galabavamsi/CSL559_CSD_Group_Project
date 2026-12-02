@@ -3,7 +3,7 @@
 // Simulation speed never depends on the page's frame rate: time advances by wall-clock time here.
 /// <reference lib="webworker" />
 import { Engine, METRICS, WARM_END, DAY, HOUR } from '../../engine/index';
-import { heat, hubSnap, orderStory, regionSnap, staticWorld, zoneCells } from '../../engine/snapshot';
+import { followStory, heat, hubSnap, regionSnap, staticWorld, zoneCells } from '../../engine/snapshot';
 import { checkInvariants } from '../../engine/invariants';
 import { cellOf } from '../../engine/geo/zones';
 import type { ParamKey } from '../../engine/params';
@@ -70,9 +70,11 @@ function sendSnap(first: boolean): void {
   evSeq = snap.eventSeq; orderN = snap.orderN;
   let b = null;
   if (compare) { b = regionSnap(base, evSeqB, orderNB); evSeqB = b.eventSeq; orderNB = b.orderN; }
+  const followed = followStory(live, followOrder);
+  followOrder = followed.follow;
   post({ type: 'snap', snap, base: b, speed, playing, actualSpeed, jumping: jumpTo > 0,
     hub: hubId ? hubSnap(live, hubId) : null, baseHub: hubId && compare ? hubSnap(base, hubId) : null,
-    story: followOrder !== undefined ? orderStory(live, followOrder) : null });
+    story: followed.story });
 }
 
 function sendMetrics(): void {

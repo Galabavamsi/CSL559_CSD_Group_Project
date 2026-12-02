@@ -48,7 +48,7 @@ YYYY-MM-DD HH:MM | what changed, in one or two lines | how it was checked | comm
 | --- | --- |
 | Run the app | `npm run dev`, then `http://localhost:5173` |
 | Build for the demo | `npm run build`, then `npx serve dist` |
-| Tests (85, about 50 s) | `npm test` |
+| Tests (87, about 50 s) | `npm test` |
 | Type-check | `npm run typecheck` |
 | Smoke test of the built app | `npx playwright test` (build first) |
 | One case, headless | `npm run sim -- --scenario C7 --seed 42` |
