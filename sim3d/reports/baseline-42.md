@@ -189,6 +189,21 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | X13 | Charges during the day | 44 | times a vehicle went on charge because it could not make the next trip |
 | X14 | Trips longer than a full charge | 0 | trips planned longer than the vehicle's range (they still go) |
 | X15 | Electricity per order | 0.09 | kWh used ÷ stops made |
+| V1a | Trips by e-scooter | 100.0% | trips made by e-scooter ÷ trips |
+| V1b | Cost per kg, e-scooter | ₹23 | pay, vehicle and electricity for agents riding e-scooters ÷ kg they delivered |
+| V2a | Trips by battery cart | 0.0% | trips made by battery cart ÷ trips |
+| V2b | Cost per kg, battery cart | No data | pay, vehicle and electricity for agents riding battery carts ÷ kg they delivered |
+| V3a | Trips by electric auto | 0.0% | trips made by electric auto ÷ trips |
+| V3b | Cost per kg, electric auto | No data | pay, vehicle and electricity for agents riding electric autos ÷ kg they delivered |
+| V4a | Trips by bicycle | 0.0% | trips made by bicycle ÷ trips |
+| V4b | Cost per kg, bicycle | No data | pay, vehicle and electricity for agents riding bicycles ÷ kg they delivered |
+| M1 | Street sales | ₹0 | last-day stock sold from a partner's cart |
+| M2 | Street stock sold | No data | units sold in the street ÷ units taken out |
+| M3 | Profit a hub a day | ₹-8,697 | income − costs, a hub a day (the Accounts tab lists every line) |
+| M4 | Profit per order | ₹-42 | (income − costs) ÷ paid orders |
+| M5 | Gross margin | 51.8% | (income − produce bought) ÷ income |
+| M6 | Orders a hub needs a day to break even | 424 | costs paid by the hour or day ÷ what each order contributes after its produce, fees and electricity |
+| M7 | A rider earns a day | ₹1,440 | (hourly pay + street commission) ÷ agent-days of 16 h |
 | X16 | Lowest charge left now | 17.09 km | the fewest road km any agent has left |
 | S1 | Units sold a day | 3,953 | units sold ÷ days |
 | S2 | Forecast daily demand | 3,842 | weekday average of the last four weeks, summed over SKUs |

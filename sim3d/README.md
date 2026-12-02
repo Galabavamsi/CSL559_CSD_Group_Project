@@ -80,7 +80,7 @@ Good things to point at:
 
 - **Top bar:** clock (India time), play, pause, step, speeds 1× to 3600× (60× is one day in 24 minutes, as in the
   HLD), jump to 06:00 / 12:00 / 18:00, and the three views.
-- **Left, "Hinder":** 32 cases and 3 presets, each with an intensity and a duration, and every setting as a slider.
+- **Left, "Hinder":** 35 cases and 3 presets, each with an intensity and a duration, and every setting as a slider.
   A slider changes every hub; open a hub first to change that hub alone.
 - **Middle:** the 3D view. Region (hubs, H3 zones, farms, vehicles, agents, unserved demand, suggested sites),
   inside one hub, or A/B compare.
@@ -110,7 +110,7 @@ Reports are written to `reports/`. A baseline day for all seven hubs takes under
 npm test
 ```
 
-111 tests: the ported rules against the Python's answers (zones, pooling, routing, door code, rescue price, intake,
+121 tests: the ported rules against the Python's answers (zones, pooling, routing, door code, rescue price, intake,
 forecast, planning); determinism; the invariants checked every simulated minute, including under random levers;
 the directional test for each case (SIM_SPEC 10.3); 13 tests that pin the defects a fresh review found; and 2 that
 pin faults found by eye in the guided demo.
@@ -179,8 +179,14 @@ Added on 3 December 2026 (research: [`../sim3d-brief/research/agents_and_sizing.
 - **Sizing** (top bar): for the hubs in view, the orders a day each station could handle and which one limits them,
   and the people that serves; and the exam's A3 sizing (warehouses, land, farmers, cart against auto, the digital
   load) from inputs you can change.
-- **On the map:** each trip's route, vehicles sized by kind, charging counts, and in household mode every household
-  as a dot from red (unhappy) to green (happy).
+- **On the map:** each trip's route, vehicles sized by kind, charging counts, street sellers in purple, and in
+  household mode every household as a dot from red (unhappy) to green (happy).
+- **A mixed fleet with bicycles:** sliders give the agents on autos, carts and bicycles; the smallest free vehicle
+  that can take every waiting order takes the trip. Cases C33 (an auto) and C34 (bicycles).
+- **Street selling** (`engine/sim/street.ts`, off by default): a partner takes stock near its use-by round the zone
+  on a cart at 15:00, sells it at a discount and earns a commission. Case C35.
+- **Accounts** (Sizing panel, `engine/accounts.ts`): income against every cost, profit a hub a day and per order, the
+  orders a hub needs to break even, and what a rider earns.
 
 ## What to know before the demo
 
@@ -199,6 +205,8 @@ Findings the model produces, worth saying out loud (details in `docs/MODEL.md`, 
    range, so the hub needs battery swaps (C30 shows the alternative).
 7. **The driver is most of the cost of a delivery**, so pooling matters more than the vehicle; an electric auto is
    cheaper per kg only when it is full, which suits scheduled subscription rounds, not on-demand orders (C32).
+8. **At today's volumes a hub loses money:** about 205 orders of about Rs 81 against 12 people paid all day. It needs
+   about 500 orders a day to break even (Sizing → Accounts); a bigger basket, shifts or a delivery fee change that.
 
 Not built yet: packaged goods from the mother hub (so case C25 does nothing), live mode against a running
 backend, and a dark theme. The 2-hour soak test at 600× has not been run.

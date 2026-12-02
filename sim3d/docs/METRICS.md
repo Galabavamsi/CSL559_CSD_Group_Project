@@ -92,6 +92,7 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 | Z13b | Ambient zone fill | units ÷ capacity in ambient bins |  |  | now | gap | app/modules/serviceability/service.py:25 |
 | Z9 | Shrinkage rate | not-found, theft and count write-offs ÷ units sold |  |  | this run | gap | gap |
 | Z12 | Hub produce capacity used | kg on shelves and on the way ÷ capacity_kg |  |  | now | gap | app/modules/farms/service.py:107-115 |
+| M2 | Street stock sold | units sold in the street ÷ units taken out |  |  | this run | simulator estimate | engine/sim/street.ts |
 
 
 ## Farm
@@ -170,6 +171,10 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 | X13 | Charges during the day | times a vehicle went on charge because it could not make the next trip |  |  | last hour | simulator estimate | simulator |
 | X14 | Trips longer than a full charge | trips planned longer than the vehicle's range (they still go) |  |  | last hour | simulator estimate | simulator |
 | X15 | Electricity per order | kWh used ÷ stops made |  |  | last hour | simulator estimate | kWh per km in engine/rules/vehicles.ts (ASSUMPTION) |
+| V1a | Trips by e-scooter | trips made by e-scooter ÷ trips |  |  | last hour | simulator estimate | mixed fleet: engine/sim/delivery.ts (chooseAgent) |
+| V2a | Trips by battery cart | trips made by battery cart ÷ trips |  |  | last hour | simulator estimate | mixed fleet: engine/sim/delivery.ts (chooseAgent) |
+| V3a | Trips by electric auto | trips made by electric auto ÷ trips |  |  | last hour | simulator estimate | mixed fleet: engine/sim/delivery.ts (chooseAgent) |
+| V4a | Trips by bicycle | trips made by bicycle ÷ trips |  |  | last hour | simulator estimate | mixed fleet: engine/sim/delivery.ts (chooseAgent) |
 | X16 | Lowest charge left now | the fewest road km any agent has left |  |  | now | simulator estimate | simulator |
 
 - **Pooling factor (orders per trip):** The HLD target is at peak.
@@ -213,11 +218,22 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | X5 | Delivery cost per order (estimate) | (agent pay + vehicle capex ÷ life + upkeep + kWh × tariff) ÷ stops |  |  | last hour | simulator estimate | ASSUMPTION: agent cost per hour; vehicles in engine/rules/vehicles.ts; Rs 7.02/kWh (Chhattisgarh EV tariff 2025-26) |
 | X10 | Delivery cost per kg | the same spend ÷ kg delivered |  |  | last hour | simulator estimate | exam A3: "the estimated cost of delivering 1 kg" |
+| V1b | Cost per kg, e-scooter | pay, vehicle and electricity for agents riding e-scooters ÷ kg they delivered |  |  | last hour | simulator estimate | engine/rules/vehicles.ts |
+| V2b | Cost per kg, battery cart | pay, vehicle and electricity for agents riding battery carts ÷ kg they delivered |  |  | last hour | simulator estimate | engine/rules/vehicles.ts |
+| V3b | Cost per kg, electric auto | pay, vehicle and electricity for agents riding electric autos ÷ kg they delivered |  |  | last hour | simulator estimate | engine/rules/vehicles.ts |
+| V4b | Cost per kg, bicycle | pay, vehicle and electricity for agents riding bicycles ÷ kg they delivered |  |  | last hour | simulator estimate | engine/rules/vehicles.ts |
+| M1 | Street sales | last-day stock sold from a partner's cart |  |  | this run | simulator estimate | engine/sim/street.ts |
+| M3 | Profit a hub a day | income − costs, a hub a day (the Accounts tab lists every line) |  |  | this run | simulator estimate | engine/accounts.ts |
+| M4 | Profit per order | (income − costs) ÷ paid orders |  |  | this run | simulator estimate | engine/accounts.ts |
+| M5 | Gross margin | (income − produce bought) ÷ income |  |  | this run | simulator estimate | engine/accounts.ts |
+| M6 | Orders a hub needs a day to break even | costs paid by the hour or day ÷ what each order contributes after its produce, fees and electricity |  |  | this run | simulator estimate | engine/accounts.ts |
+| M7 | A rider earns a day | (hourly pay + street commission) ÷ agent-days of 16 h |  |  | this run | simulator estimate | engine/accounts.ts |
 | X6 | Revenue | value sold (estimate) |  |  | this run | simulator estimate | simulator |
 | X7 | Farmer payout | accepted kg × ask price; demo farms ask 55% of the selling price |  |  | this run | simulator estimate | app/demo_supply.py:64, 92 |
 | X8 | Rescue revenue given up | full price − rescue price, over rescue units sold |  |  | this run | simulator estimate | simulator |
 | X9 | Wastage value | value written off as expiry or damage |  |  | this run | simulator estimate | simulator |
 
+- **A rider earns a day:** A 16-hour agent-day is the hub's open day, which two shifts would share; the hourly figure is in the Accounts tab.
 
 ## Not modelled
 

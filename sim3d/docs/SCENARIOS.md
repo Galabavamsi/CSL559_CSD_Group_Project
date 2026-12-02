@@ -40,6 +40,9 @@ How a case is measured: two engines with the same seed run to the case's start; 
 | C30 | No battery swap | Swap station 3 min → none: plug charging only | 05:00 | 24 h | as expected | 4 of 4 |
 | C31 | Battery carts | Scooters → the exam's battery carts (50 kg, 40 km, 20 km/h), plug charging | 05:00 | 24 h | as expected | 4 of 4 |
 | C32 | Electric autos | Scooters → electric autos (300 kg, 25 stops); trips wait for 12 orders or 30 min | 05:00 | 24 h | as expected | 4 of 4 |
+| C33 | An auto in the fleet | One of five agents on an electric auto | 05:00 | 24 h | as expected | 4 of 4 |
+| C34 | Bicycles in the fleet | Two of five agents on cargo bicycles (rounds up to 8 km) | 05:00 | 24 h | as expected | 4 of 4 |
+| C35 | Street selling | A partner sells stock near its use-by from a cart at 15:00, 40% off, 15% commission | 05:00 | 72 h | as expected | 4 of 4 |
 
 **Presets** combine cases: P1 Diwali evening in the rain (C14 + C20); P2 Bad morning (C1 + C6); P3 Hot day (C4 + C10).
 
@@ -225,7 +228,7 @@ Day ×2, peak hours ×4. Many more holds and orders.
 | Paid orders | 1,445 | 2,731 | up | as expected |
 | km per order, pooled | 3.10 km | 2.25 km | down | as expected |
 
-Also moved: Busy minutes 0.0 min → 93.1 min; Cancellation rate 0.0% → 0.11%; Hubs busy now 0 → 0.05; Orders waiting for a picker 0 → 0.36; Cancelled orders 0 → 3; Inventory days 0.70 d → 0.01 d.
+Also moved: Profit a hub a day ₹-8,697 → ₹2,664; Profit per order ₹-42 → ₹7; Busy minutes 0.0 min → 93.1 min; Cancellation rate 0.0% → 0.11%; Hubs busy now 0 → 0.05; Orders waiting for a picker 0 → 0.36.
 
 ## C15 Demand slump
 
@@ -238,7 +241,7 @@ Demand ×0.4. Trips leave on the 10-minute timeout with one or two orders; stock
 | Units written off for expiry | 0 | 54 | up | as expected |
 | km per order, pooled | 3.11 km | 3.66 km | up | as expected |
 
-Also moved: Holds refused for lack of stock 2 → 0; Shortfall against the listing 9.53% → 0.0%; Spoilage rate (north star) 0.0% → 0.40%; Wastage 0.0% → 1.22%; Wastage value ₹0 → ₹1,188; Count difference value ₹7,548 → ₹624.
+Also moved: Holds refused for lack of stock 2 → 0; Shortfall against the listing 9.53% → 0.0%; Spoilage rate (north star) 0.0% → 0.40%; Wastage 0.0% → 1.22%; Wastage value ₹0 → ₹1,188; Orders a hub needs a day to break even 504 → 21,240.
 
 ## C16 New neighbourhood
 
@@ -260,7 +263,7 @@ Payments fail for 30 min. Holds sit unpaid, then expire after 10 minutes: units 
 | Expired holds released | 19 | 93 | up | as expected |
 | Hold conversion | 89.5% | 61.8% | down | as expected |
 
-Also moved: Hold expiry rate 7.12% → 34.8%; Lowest charge left now 2.58 km → 1.03 km; Agents free now 7 → 14.39; Bags late for a rider 116 → 70; Bags waiting at the hub 12.56 → 7.83; Inventory days 0.43 d → 0.67 d.
+Also moved: Hold expiry rate 7.12% → 34.8%; Profit a hub a day ₹11,901 → ₹2,995; Profit per order ₹33 → ₹12; Lowest charge left now 2.58 km → 1.03 km; Agents free now 7 → 14.39; Bags late for a rider 116 → 70.
 
 ## C18 Cart abandonment
 
@@ -271,7 +274,7 @@ Also moved: Hold expiry rate 7.12% → 34.8%; Lowest charge left now 2.58 km →
 | Expired holds released | 105 | 531 | up | as expected |
 | Hold conversion | 88.4% | 61.6% | down | as expected |
 
-Also moved: Holds refused for lack of stock 0 → 1; Shortfall against the listing 28.2% → 0.84%; Hold expiry rate 6.43% → 32.5%; Inventory days 0.70 d → 1.45 d; Price-change refusals 9 → 6; Holds in progress 4.39 → 6.47.
+Also moved: Holds refused for lack of stock 0 → 1; Shortfall against the listing 28.2% → 0.84%; Hold expiry rate 6.43% → 32.5%; Profit per order ₹-42 → ₹-96; Inventory days 0.70 d → 1.45 d; Orders a hub needs a day to break even 424 → 785.
 
 ## C19 Agent shortage
 
@@ -308,7 +311,7 @@ Nobody home 15%; wrong codes 20%. More failed stops and locked codes.
 | Failed deliveries | 28 | 233 | up | as expected |
 | Door-code tries per stop | 1.00 | 1.05 | up | as expected |
 
-Also moved: Units wasted 80 → 641; Delivery cost per kg ₹23 → ₹27; kg delivered per agent-day 67 kg → 57 kg; Order to door (median) 24.6 min → 24.5 min; On-time delivery 97.0% → 96.9%; Farm-to-door time (median) 36.8 h → 36.8 h.
+Also moved: Units wasted 80 → 641; Delivery cost per kg ₹23 → ₹27; Cost per kg, e-scooter ₹23 → ₹27; kg delivered per agent-day 67 kg → 57 kg; Order to door (median) 24.6 min → 24.5 min; On-time delivery 97.0% → 96.9%.
 
 ## C22 The pooling knob (slower)
 
@@ -360,13 +363,13 @@ API unreachable for 20 min. Customers cannot hold or pay; staff cannot scan; das
 | Paid orders | 218 | 181 | down | as expected |
 | Requests lost to an outage | 0 | 82 | up | as expected |
 
-Also moved: Demand the best new site would gain 15 → 5.75; Unmet demand 35.38 → 18.88; Bags late for a rider 97 → 53; Agents free now 7 → 11.25; Seconds since a hub's last event 263 s → 415 s; Bags waiting at the hub 12.25 → 8.06.
+Also moved: Demand the best new site would gain 15 → 5.75; Unmet demand 35.38 → 18.88; Bags late for a rider 97 → 53; Profit a hub a day ₹12,564 → ₹7,048; Agents free now 7 → 11.25; Seconds since a hub's last event 263 s → 415 s.
 
 ## C27 Database failover
 
 A blip: a few calls fail for 14 s. Almost nothing changes: shows resilience.
 
-Also moved: Holds in progress 11.83 → 11.92; Walk steps per order 23.64 → 23.48; Bags waiting at the hub 12.17 → 12.08; Vehicle load factor 25.5% → 25.3%; Inventory days 0.45 d → 0.46 d; Picker utilisation 12.8% → 12.7%.
+Also moved: Profit a hub a day ₹11,908 → ₹11,783; Profit per order ₹31 → ₹30; Holds in progress 11.83 → 11.92; Walk steps per order 23.64 → 23.48; Bags waiting at the hub 12.17 → 12.08; Vehicle load factor 25.5% → 25.3%.
 
 ## C28 Cold room running warm
 
@@ -415,7 +418,7 @@ Scooters → the exam's battery carts (50 kg, 40 km, 20 km/h), plug charging. Sl
 | Agent time spent charging | 0.39% | 33.3% | up | as expected |
 | Charges during the day | 44 | 76 | up | as expected |
 
-Also moved: Busy minutes 0.0 min → 173.5 min; Cancellation rate 0.0% → 0.07%; Hubs busy now 0 → 0.12; Orders waiting for a picker 0 → 0.66; Cancelled orders 0 → 1; Packed to rider (p90) 10.6 min → 139.3 min.
+Also moved: Busy minutes 0.0 min → 173.5 min; Cancellation rate 0.0% → 0.07%; Hubs busy now 0 → 0.12; Orders waiting for a picker 0 → 0.66; Cancelled orders 0 → 1; Trips by battery cart 0.0% → 100.0%.
 
 ## C32 Electric autos
 
@@ -430,4 +433,43 @@ Scooters → electric autos (300 kg, 25 stops); trips wait for 12 orders or 30 m
 | Delivery cost per kg | ₹23 | ₹25 | up | as expected |
 | Electricity per order | 0.09 | 0.26 | up | as expected |
 
-Also moved: Oldest bag has waited 336 s → 16.3 min; Packed to rider (p90) 10.6 min → 29.2 min; Bags waiting at the hub 5.55 → 12.95; Vehicle load factor 19.9% → 41.9%; Order to door (median) 24.6 min → 44.6 min; Order to door (p90) 41.3 min → 69.6 min.
+Also moved: Trips by electric auto 0.0% → 100.0%; Trips by e-scooter 100.0% → 0.0%; Vehicle load factor 19.9% → 3.50%; Oldest bag has waited 336 s → 16.3 min; Packed to rider (p90) 10.6 min → 29.2 min; Bags waiting at the hub 5.55 → 12.95.
+
+## C33 An auto in the fleet
+
+One of five agents on an electric auto. The auto takes the big rounds at the peak; the rest of the day it waits, and still costs.
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| Vehicle load factor | 19.9% | 11.5% | down | as expected |
+| Trips by electric auto | 0.0% | 6.65% | up | as expected |
+| Profit a hub a day | ₹-8,697 | ₹-8,801 | down | as expected |
+
+Also moved: Electricity per order 0.09 → 0.11; Lowest charge left now 15.02 km → 12.70 km; Cost per kg, e-scooter ₹23 → ₹20; Agent time spent charging 0.39% → 0.35%; Charges during the day 44 → 39; Trips by e-scooter 100.0% → 93.3%.
+
+## C34 Bicycles in the fleet
+
+Two of five agents on cargo bicycles (rounds up to 8 km). Cheaper vehicles on short rounds; slower, so some orders arrive later.
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| On-time delivery | 97.0% | 90.3% | down | as expected |
+| Order to door (median) | 24.6 min | 27.7 min | up | as expected |
+| Delivery cost per order (estimate) | ₹38 | ₹37 | down | as expected |
+| Trips by bicycle | 0.0% | 38.9% | up | as expected |
+| Profit a hub a day | ₹-8,697 | ₹-8,510 | up | as expected |
+
+Also moved: Oldest bag has waited 336 s → 10.6 min; Trips by e-scooter 100.0% → 61.1%; Packed to rider (p90) 10.6 min → 16.8 min; Bags waiting at the hub 5.55 → 8.08; Electricity per order 0.09 → 0.07; Agent time spent charging 0.39% → 0.29%.
+
+## C35 Street selling
+
+A partner sells stock near its use-by from a cart at 15:00, 40% off, 15% commission. Stock that might expire sells in the street; the app has less of it to sell.
+
+| Metric | Baseline | Hindered | Expected | Result |
+| --- | --- | --- | --- | --- |
+| Wanted items not on sale | 201 | 236 | up | as expected |
+| Share sold at the rescue price | 6.16% | 4.98% | down | as expected |
+| Street sales | ₹0 | ₹2,365 | up | as expected |
+| Profit a hub a day | ₹-9,924 | ₹-9,890 | up | as expected |
+
+Also moved: Holds refused for lack of stock 2 → 3; SKUs out of stock 2.42 → 3.31; Stock-out rate 2.88% → 3.94%; Units at the rescue price now 132 → 102; Price-change refusals 15 → 19; Rescue revenue given up ₹4,855 → ₹3,860.

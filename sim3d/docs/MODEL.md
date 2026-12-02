@@ -156,7 +156,11 @@ Cities, hubs, farms and demand clusters are frozen in `data/region.json` (made b
 | `loadBagS` | Time to load a bag at the hub | 15 s | 5–120 | not in the code or the documents |
 | `failRate` | Failed deliveries | 0.02 | 0–0.3 | two thirds nobody home, the rest refused or not found; 2% keeps delivered fill rate near the HLD's 97% |
 | `wrongCodeRate` | Wrong door code per try | 0.02 | 0–0.6 | not in the code or the documents |
-| `vehicleKind` | Delivery vehicle: 0 e-scooter, 1 battery cart, 2 electric auto | 0 | 0–2 | the app has no vehicles; payload, range, speed, charge time and cost of each are in engine/rules/vehicles.ts |
+| `vehicleKind` | Main delivery vehicle: 0 e-scooter, 1 battery cart, 2 electric auto, 3 bicycle | 0 | 0–3 | the app has no vehicles; payload, range, speed, charge time and cost of each are in engine/rules/vehicles.ts. Agents not given another vehicle below ride this one |
+| `fleetAuto` | Of the agents, on electric autos | 0 | 0–6 | a mixed fleet: these agents ride autos, the rest the main vehicle |
+| `fleetCart` | Of the agents, on battery carts | 0 | 0–6 | a mixed fleet |
+| `fleetBike` | Of the agents, on bicycles | 0 | 0–6 | a mixed fleet; a bicycle takes only short rounds (below) while a motor vehicle is on duty |
+| `bikeMaxTripKm` | Longest round a bicycle takes | 8 km | 2–20 | ASSUMPTION: about 35 minutes of riding at 14 km/h, so a cargo bicycle keeps to the near part of a zone |
 | `batteryHealth` | Battery health | 1 x | 0.5–1 | capacity left: 1 when new, 0.8 at the end of a traction battery's life (the usual mark); range scales with it |
 | `swapMin` | Battery swap at the hub takes | 3 min | 0–20 | delivery e-scooter fleets in India swap batteries at a station in a few minutes; 0 = no swap station, so the vehicle is plugged in and waits for its charge. With plug charging alone an 80 km scooter runs flat by mid-afternoon: an agent rides about 108 km a day |
 | `inrPerKWh` | Electricity price | 7.02 INR | 3–15 | Chhattisgarh low-voltage EV-charging tariff 2025-26 (The Hitavada, 12 July 2025) |
@@ -186,6 +190,21 @@ Cities, hubs, farms and demand clusters are frozen in `data/region.json` (made b
 | `bassP` | Word of mouth: joining on its own, a day | 0.0002 | 0–0.01 | Bass p; no Indian estimate found, so set where joining roughly balances leaving |
 | `bassQ` | Word of mouth: joining because neighbours use us, a day | 0.004 | 0–0.05 | Bass q; no Indian estimate found |
 | `churnMult` | Churn | 1 x | 0–10 | a multiplier on each household's weekly chance of leaving (mean 1.5% a week, Beta(1.5, 98.5)) |
+| `streetOn` | Street selling of last-day stock | 0 | 0–1 | the team's idea (3 December 2026): a delivery partner takes stock in its last day round the zone on a cart and sells it at a discount, as a sabzi-wala does |
+| `streetHour` | Street round starts at | 15 h | 9–20 | the quiet afternoon, before the evening peak needs the agents |
+| `streetHours` | Street round lasts | 2.5 h | 0.5–6 | not measured anywhere |
+| `streetStops` | Stops on a street round | 8 | 2–20 | about one every 20 minutes |
+| `streetDaysLeft` | Street round takes stock with this many days left, or fewer | 1 days | 0–3 | 0 = only stock in its last day; 1 = also stock that would be in its last day tomorrow (by the afternoon the app has usually sold the last-day stock at its rescue price) |
+| `streetShare` | Share of last-day stock taken out | 0.7 | 0.1–1 | the rest stays for the app to sell at its rescue price |
+| `streetDiscount` | Street price: off the list price | 0.4 | 0–0.8 | deeper than the app's 30% rescue discount, to sell out on the day |
+| `streetCommission` | Partner's commission on street sales | 0.15 | 0–0.5 | the team's idea: a higher commission than on deliveries, paid on top of hourly pay |
+| `streetBuyersPerStop` | People who stop at the cart, per stop | 4 | 0–20 | not measured anywhere |
+| `streetBuyChance` | Chance one of them buys, before the discount | 0.4 | 0–1 | raised by the discount: × (1 + discount) |
+| `staffCostPerHour` | Hub staff pay per hour | 75 INR | 30–300 | pickers and receivers; about Rs 15,000 a month for 26 eight-hour days |
+| `hubFixedPerDay` | Hub rent, cold-room power and overheads a day | 2000 INR | 0–10000 | about Rs 35,000 a month rent for a small store in Bhilai, plus the cold room's electricity, water and security |
+| `paymentFeeRate` | Payment gateway fee | 0.02 | 0–0.05 | the usual 2% of the order value for cards and UPI through a gateway |
+| `deliveryFeeINR` | Delivery fee charged per order | 0 INR | 0–60 | the app charges none; a slider to see what one would do to the accounts (it does not change demand here) |
+| `itPerHubDay` | Servers and software, a hub a day | 100 INR | 0–1000 | the digital side is a few hundred dollars a month for the whole network (agents_and_sizing.md 2.3) |
 | `motherLeadDays` | Mother-hub lead time | 1 days | 0.5–5 | case C25; the code has no truck travel |
 
 ## Cause and effect
@@ -222,7 +241,10 @@ Where the brief, the spec and the code left a choice, or where I departed from t
 24. **Delivery cost counts the agent, the vehicle and the electricity**: pay at Rs 90 an hour on duty, the vehicle's price over its life plus upkeep spread over the 16 open hours, and kWh × Rs 7.02 (Chhattisgarh's EV tariff). At this model's small baskets (about 1.6 kg) that is about Rs 38 an order and Rs 23 a kg; the exam's 10.7 kg orders bring it to about Rs 2 a kg (the Sizing panel).
 25. **Electric autos cost more per kg here, not less** (C32): a 300 kg auto is cheap per kg only when it is full, and at 205 orders a hub a day it is not. Autos suit scheduled subscription rounds at the exam's scale; carts and scooters suit on-demand orders.
 26. **Households as agents are a switch, off by default** (`engine/sim/households.ts`), so every statistical result above stays as it was. On, each household keeps a pantry and shops when it runs low (or gets a subscription delivery twice a week), picks us or another shop by a logit, reacts to a failed shop with the published grocery shares, learns from each delivery, may leave (Beta-distributed weekly chance, raised when unhappy), and new ones join by Bass word of mouth. The household count is set so orders match the statistical model (about 205 a hub a day over a week at seed 42). Every coefficient is an assumption to be fitted to order logs.
-27. **The capacity in the Sizing panel is measured, not assumed:** for each station, the orders a day it could handle at the rate it is working in this run, kept at 85% busy. Shelves allow for safety stock and the request margin but not the item mix inside a zone, so the real cold-room limit (decision 2) is a little lower than the panel's.
+28. **A mixed fleet: the smallest free vehicle that can take every waiting order takes the trip.** With one kind of vehicle on duty the code's rule stands (the agent free longest). A cargo bicycle (15 kg, 3 stops, 14 km/h, no battery) takes only rounds up to 8 km while a motor vehicle is on duty; a long round waits for one. At seed 42 an auto among four scooters gets about 7% of trips, since a queue rarely outgrows a scooter, and lowers profit (C33); two bicycles for two scooters cut costs slightly but on-time delivery falls from 97% to 90% (C34).
+29. **Street selling is off by default** (`engine/sim/street.ts`; the team's idea, 3 December 2026). At 15:00 a partner, on a cart if one is free, takes 70% of the free stock with a day or less left round the zone, sells it at 40% off at eight stops, and earns 15% commission. Unsold stock comes back to its shelf, or is written off if it is in its last day. Because a hub here sells its stock within a day, there is little to take: about Rs 2,000 of street sales in three days across seven hubs, a small gain in profit, and more lines the app cannot sell (C35). It pays when there is surplus (a forecast too high, a slump, a cold room that has failed).
+30. **The accounts** (`engine/accounts.ts`) count income (app sales, delivery fees, street sales) against the produce bought, riders' pay and commission, vehicles, electricity, hub staff, rent and power, payment fees and servers. Every rate is an ASSUMPTION with a slider. At seed 42 a hub loses about Rs 10,000 a day: 205 small orders (about Rs 81 each) leave about Rs 34 each after produce and fees, against about Rs 17,000 a day of people, rent and vehicles paid by the hour, so a hub needs about 500 orders a day to break even. Staff are paid for the whole 16-hour day here (decision 17); shifts sized to the hourly curve, a bigger basket or a delivery fee move this, and the sliders show how much.
+31. **The capacity in the Sizing panel is measured, not assumed:** for each station, the orders a day it could handle at the rate it is working in this run, kept at 85% busy. Shelves allow for safety stock and the request margin but not the item mix inside a zone, so the real cold-room limit (decision 2) is a little lower than the panel's.
 
 ## Known limits
 
@@ -232,7 +254,7 @@ Small things a fresh review found and that are left as they are:
 - A hub opened in the middle of a run is judged from the start of the report window, so its per-day figures read low on its first day.
 - Busy minutes can include a few minutes from before the report window if the hub was already busy when it began.
 - A case that changes a setting for every hub replaces a slider that was set for one hub only.
-- The 32 cases are tested for direction at seed 42; C28-C32 were also checked at seeds 43 and 44 before their directions were written down. At other seeds C3, C7, C10 and C12 do not always move every expected metric, because their effect is small next to day-to-day chance.
+- The 35 cases are tested for direction at seed 42; C28-C35 were also checked at seed 43 (C28 and C29 at 44 too) before their directions were written down. At other seeds C3, C7, C10 and C12 do not always move every expected metric, because their effect is small next to day-to-day chance.
 
 ## Not built
 

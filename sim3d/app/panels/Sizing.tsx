@@ -56,7 +56,7 @@ export function Sizing() {
           </>}
         </> : <p className="muted">Waiting for the first measurements…</p>)}
         {tab === 'accounts' && (acc && acc.orders > 0 ? <>
-          <p className="lead">Profit and loss for <b>{where}</b> over the run so far ({n1(acc.days)} trading day{acc.days >= 1.5 ? 's' : ''}, {n0(acc.orders)} orders). Every rate is a slider under "Accounts".</p>
+          <p className="lead">Profit and loss for <b>{where}</b> over the run so far ({n1(acc.days)} trading day{acc.days >= 1.5 ? 's' : ''}, {n0(acc.orders)} orders). Every rate is a slider under "Accounts". Farmers are paid when their produce arrives in the morning, so before the day ends the figures look worse than they will at midnight.</p>
           <div className="big-row">
             <div><small>Profit a hub a day</small><b className={acc.profitPerHubDay < 0 ? 'neg' : ''}>INR {n0(acc.profitPerHubDay)}</b></div>
             <div><small>Profit per order</small><b className={(acc.profitPerOrder ?? 0) < 0 ? 'neg' : ''}>INR {acc.profitPerOrder === null ? '—' : n1(acc.profitPerOrder)}</b></div>
