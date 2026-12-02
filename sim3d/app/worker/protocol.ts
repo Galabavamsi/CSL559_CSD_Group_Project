@@ -1,5 +1,6 @@
 // Messages between the page and the engine worker.
 import type { HubSnap, RegionSnap, StaticWorld, ZoneCells } from '../../engine/snapshot';
+import type { Capacity } from '../../engine/sizing';
 
 export type ToWorker =
   | { type: 'init'; seed: number }
@@ -21,6 +22,7 @@ export interface MetricsMsg {
   sparkN: number;
   params: Record<string, number>; hubParams: Record<number, Record<string, number>>;
   recovery: { id: string; name: string; minutes: number | null; since: number }[];
+  capacity: Capacity;                                    // what each station could handle a day, and which binds
 }
 export interface DetailMsg {
   type: 'detail'; metric: number; level: string;
