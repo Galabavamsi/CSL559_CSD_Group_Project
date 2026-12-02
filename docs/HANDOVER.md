@@ -115,6 +115,7 @@ the development server, one machine, 23 November).
 | The API, every call with a form to try it | https://staging.farm2home.galabavamsi.com/docs | None to read; a token to call |
 | The report | [`handbook/JustInTimeFarm2Home-handbook.pdf`](handbook/JustInTimeFarm2Home-handbook.pdf) | |
 | How to show it from phones | [`DEMO_ON_A_PHONE.md`](DEMO_ON_A_PHONE.md) | |
+| The 3D working model: every metric, and what hindering one does to the rest | [`sim3d/README.md`](../sim3d/README.md); runs on a laptop with no internet | None |
 
 Hub numbers: 1 DS-01 Central and 2 DS-02 North in Bangalore; 3 BH-01 Civic Centre, 4 BH-02 Nehru Nagar, 5 BH-03
 Durg and 6 BH-04 IIT Bhilai in Bhilai. On the hub desk and the dashboard the hub is chosen from a menu at the top.
@@ -153,6 +154,8 @@ IIT Bhilai. The app and the pages then fail to connect. Mobile data works.
 | `docs/DEMO_ON_A_PHONE.md`, `docs/DEMO_SCRIPT.md` | How to show it: from phones; on the hub desk | |
 | `docs/EDGE_NODE.md` | A design note for an in-store computer that keeps working offline | Not built |
 | `docs/history/` | The group project's plan, each member's guide, their report, the old single-server deploy | Kept for the record; not current |
+| `sim3d/` | The 3D working model of the hub network: a TypeScript engine with the Python's rules ported, and a three.js app that runs offline | [`sim3d/README.md`](../sim3d/README.md); its 87 tests run there (`npm test`), not in `infra/test.ps1` |
+| `sim3d-brief/` | The specification the 3D model was built from, and research notes that cite the code and the HLD | Cites `main` at `0a3211a` |
 | `CONTRIBUTING.md` | Branches, pull requests, checks, migrations | |
 | `docker-compose.yml`, `Dockerfile`, `Makefile` | Running locally; the image that AWS runs | |
 
