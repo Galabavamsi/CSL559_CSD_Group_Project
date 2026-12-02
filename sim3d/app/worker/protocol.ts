@@ -35,7 +35,7 @@ export type FromWorker =
   | { type: 'snap'; snap: RegionSnap; base: RegionSnap | null; speed: number; playing: boolean; actualSpeed: number; hub: HubSnap | null; baseHub: HubSnap | null;
       story: ReturnType<typeof import('../../engine/snapshot').orderStory>; jumping: boolean }
   | MetricsMsg | DetailMsg
-  | { type: 'heat'; cells: string[]; weight: Float32Array; sites: { x: number; z: number; lat: number; lng: number; radiusKm: number; gain: number }[]; orderCells: string[]; orderCount: Float32Array }
+  | { type: 'heat'; cells: string[]; weight: Float32Array; sites: { x: number; z: number; lat: number; lng: number; radiusKm: number; gain: number }[]; orderCells: string[]; orderCount: Float32Array; households: Float32Array }
   | { type: 'toast'; text: string; bad?: boolean }
   | { type: 'error'; text: string };
 export const SPARK = 72;      // points in a tile's sparkline: six hours at five minutes
