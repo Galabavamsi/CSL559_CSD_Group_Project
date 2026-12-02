@@ -26,6 +26,7 @@ Every metric the simulator shows, generated from `engine/metrics/registry.ts` (r
 - **Fill rate:** A job cancelled at pack counts 0 of N. The HLD measures delivered ÷ ordered: see "Fill rate, delivered".
 - **Picker productivity:** Idle time between orders is not counted, so this cannot be compared with a person's hourly rate.
 - **Packed to rider (p90):** Pulls against pooling: a lone bag waits up to 10 minutes for company, so off-peak this misses by design.
+- **Inventory accuracy:** Low by the code's own rule: a short pick writes off every batch's unpromised units in that bin and opens a blind count (pickpack/service.py:280-349, counts.py:228). The count finds the units still on the shelf, so its lines do not match. With no units going missing, every count matches.
 - **SKUs with the right days of cover:** Forecasts run nightly at 21:00 here (an assumption); in the app only when a manager asks.
 - **Wastage:** Leaves out not-found and theft write-offs, farm rejections and trim: see spoilage, shrinkage and trim loss.
 - **Transfers on time:** Packaged goods only: produce is never reordered from the mother hub.

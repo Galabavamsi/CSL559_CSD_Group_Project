@@ -97,7 +97,8 @@ rate('pickerRate', 'P8', 'Picker productivity', 'picking', '/h', 'code', 'up', [
 pct('packedToRiderP90', 'P6', 'Packed to rider (p90)', 'picking', 's', 'code', 'toRider', 0.9, 'p90 of handed_at − packed_at (the agent loading the bag)', F,
   { board: 4, build: { op: '<=', value: 300 }, note: 'Pulls against pooling: a lone bag waits up to 10 minutes for company, so off-peak this misses by design.' });
 rate('inventoryAccuracy', 'I7', 'Inventory accuracy', 'inventory', '%', 'code', 'up', ['countMatched'], ['countLines'], 'counted lines that matched', 'counted lines', 'app/modules/inventory/counts.py:210-221',
-  { board: 5, window: 'run', build: { op: '>=', value: 0.995 }, hld: { op: '>=', value: 0.995 } });
+  { board: 5, window: 'run', build: { op: '>=', value: 0.995 }, hld: { op: '>=', value: 0.995 },
+    note: 'Low by the code\'s own rule: a short pick writes off every batch\'s unpromised units in that bin and opens a blind count (pickpack/service.py:280-349, counts.py:228). The count finds the units still on the shelf, so its lines do not match. With no units going missing, every count matches.' });
 state('stockOutRate', 'S7', 'Stock-out rate', 'supply', '%', 'code', 'down', 'carried SKUs with ATP ≤ 0 ÷ carried SKUs, now', 'app/modules/replenishment/service.py:299-305',
   (c) => ratio(outOfStock(c), carried(c)), { board: 6, build: { op: '<=', value: 0.02 }, hld: { op: '<=', value: 0.02 } },
   (c) => ({ num: outOfStock(c), den: carried(c), numLabel: 'SKUs with nothing to promise', denLabel: 'SKUs carried' }));

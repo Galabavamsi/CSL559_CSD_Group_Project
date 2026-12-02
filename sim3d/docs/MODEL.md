@@ -160,7 +160,7 @@ Cities, hubs, farms and demand clusters are frozen in `data/region.json` (made b
 | `agentCostPerHour` | Agent cost per hour | 90 INR | 30–300 | for delivery cost per order only |
 | `farmerKmh` | Farmer scooter speed | 36.6 km/h | 10–60 | measured run (docs/DESIGN.md 1.2) |
 | `farmerRoadFactor` | Farmer road km per straight km | 1.34 x | 1–2 | measured run (docs/DESIGN.md 1.2) |
-| `shrinkPerDay` | Units that vanish unseen each day | 0.0005 | 0–0.05 | drives empty shelves and counts; 0.05% a day keeps baseline inventory accuracy near its 99.5% target |
+| `shrinkPerDay` | Units that vanish unseen each day | 0.0005 | 0–0.05 | drives empty shelves and counts. A missing unit makes a pick short; the code then writes off that bin and opens a count, which finds the units still there, so baseline inventory accuracy reads well under 99.5% (see that metric) |
 | `countsPerDay` | Bins counted each afternoon | 4 bins | 0–18 | HLD: fast movers daily, others weekly |
 | `countDelayMin` | A blind count is done after | 20 min | 1–120 | someone has to walk to the bin |
 | `coldAging` | Chilled stock outside the cold ages | 8 x | 1–16 | cases C6 and C10: while the cold room is down or the lot waits on the dock. SIM_SPEC suggests 4x; at 4x a six-hour failure costs 18 hours of shelf life, which a hub that sells its stock within a day absorbs without one write-off, so 8x is used (a day of life lost every three and a half hours) |

@@ -126,7 +126,7 @@ export const PARAM_DEFS = {
   agentCostPerHour: a(90, 'Agent cost per hour', 'for delivery cost per order only', 'INR', 30, 300, 10),
   farmerKmh: a(36.6, 'Farmer scooter speed', 'measured run (docs/DESIGN.md 1.2)', 'km/h', 10, 60, 1),
   farmerRoadFactor: a(1.34, 'Farmer road km per straight km', 'measured run (docs/DESIGN.md 1.2)', 'x', 1, 2, 0.02),
-  shrinkPerDay: a(0.0005, 'Units that vanish unseen each day', 'drives empty shelves and counts; 0.05% a day keeps baseline inventory accuracy near its 99.5% target', '', 0, 0.05, 0.001),
+  shrinkPerDay: a(0.0005, 'Units that vanish unseen each day', 'drives empty shelves and counts. A missing unit makes a pick short; the code then writes off that bin and opens a count, which finds the units still there, so baseline inventory accuracy reads well under 99.5% (see that metric)', '', 0, 0.05, 0.001),
   countsPerDay: a(4, 'Bins counted each afternoon', 'HLD: fast movers daily, others weekly', 'bins', 0, 18, 1),
   countDelayMin: a(20, 'A blind count is done after', 'someone has to walk to the bin', 'min', 1, 120, 1),
   coldAging: a(8, 'Chilled stock outside the cold ages', 'cases C6 and C10: while the cold room is down or the lot waits on the dock. SIM_SPEC suggests 4x; at 4x a six-hour failure costs 18 hours of shelf life, which a hub that sells its stock within a day absorbs without one write-off, so 8x is used (a day of life lost every three and a half hours)', 'x', 1, 16, 0.5),

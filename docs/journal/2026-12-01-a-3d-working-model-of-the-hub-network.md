@@ -54,15 +54,20 @@ staging. Raipur is not in the code: a hub there is refused as `outside_city`.
   them failed before the fixes.
 - Before the farmer no-show fix, stock-outs crept up day after day through a simulated week.
 - The guided demo pulled its levers before its jump in time had finished.
+- Looking at the guided demo by eye on 2 December found two faults the tests had missed. The "follow one order"
+  card jumped to each newer paid order, so it never showed one order reach the door. The cold-room label said
+  chilled stock ages 4×, where the engine uses 8×. Each now has a test that failed before its fix.
 
 ## What was checked
 
-- 85 tests pass (`npm test` in `sim3d/`, about 50 s): the ported rules against the Python's answers, determinism,
+- 87 tests pass (`npm test` in `sim3d/`, about 50 s): the ported rules against the Python's answers, determinism,
   invariants checked every simulated minute (stock is conserved; nothing held is more than what is on hand), and the
   direction of every case at seed 42.
 - The built app's smoke test (`npx playwright test`) starts it, runs a morning, opens each view, and sees no error
   and no request to the internet.
 - The exporter, run again at `2c2df8c`, gives the same settings as the export from `0a3211a`.
+- By eye, in a browser at laptop size: the region view, the hub view, A/B compare, all ten steps of the guided demo,
+  "Why is this red?", "Cause and effect" and opening a suggested hub, with no console error.
 
 ## What it leaves open
 
@@ -73,6 +78,14 @@ staging. Raipur is not in the code: a hub there is refused as `outside_city`.
   next to day-to-day chance.
 - The simulator's tests are not part of `infra/test.ps1`.
 - The citations name lines at `0a3211a`; pull request #104 has since moved some of them.
+- **Inventory accuracy reads well under its 99.5% target with nothing hindered** (75% in the baseline report), by the
+  code's own rule: a short pick writes off the bin's unpromised units and opens a blind count, and the count finds
+  the units still on the shelf. With no units going missing, every count matches. The tile's "Why is this red?"
+  says so.
+- Step 9 of the tour (Recover) usually starts after the shop shuts at 22:00, so the tiles it points to read
+  "No data". Jump to 06:00 first.
+- Small things seen and left: below 1600 × 900 the "Cold room" and "Freezer" labels overlap; in A/B compare the
+  tour card and the A/B table cover most of the baseline map.
 - **What the model found, worth saying in the demo:** a hub's cold room limits it, so the baseline is about 205
   orders a hub a day, not the HLD's 300; stock-outs after 10:00 are about 2% on a weekday and 4% at the weekend
   (seven days at seed 42, `npx tsx tools/week.ts requestMargin 0.2`); and "packed to rider" misses its 300 s target
