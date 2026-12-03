@@ -9,6 +9,7 @@ import type { Cluster, Hold, Hub, Job, Line, Order, StockItem, Task } from '../m
 import { DAY, HOUR } from './time';
 import type { Sim } from './sim';
 import { kickPickers } from './picking';
+import { orderLost, paid, quoted, shopFailed, unitsWanted, type Household } from './households';
 
 export function startCustomers(s: Sim): void {
   const hourTick = () => { scheduleHour(s); s.at((Math.floor(s.t / HOUR) + 1) * HOUR, hourTick); };
@@ -23,6 +24,7 @@ export function startCustomers(s: Sim): void {
 function scheduleHour(s: Sim): void {
   const hourIdx = Math.floor(s.t / HOUR), hod = hourIdx % 24, day = Math.floor(hourIdx / 24);
   if (hod < s.p.ordersHour0 || hod >= s.p.ordersHour1) return;
+  if (s.p.householdMode) return;                                 // households shop for themselves (households.ts)
   const base = HOUR_SHARE[hod] * (s.isWeekend(day) ? s.p.weekendFactor : 1);
   let mult = s.p.demandMult * (s.p.festival ? s.p.festivalFactor : 1);
   if (hod >= 18 && hod <= 20) mult *= s.p.peakMult;
@@ -51,12 +53,16 @@ function scheduleHour(s: Sim): void {
   }
 }
 
+/** A household's shopping trip runs through the same flow as any customer: lookup, shop, hold, pay. */
+export function shopAsHousehold(s: Sim, c: Cluster, r: Rng, h: Household): void { lookup(s, c, r, false, h); }
+
 /** Step 1: address -> H3 cell -> the hub that owns the cell, or a miss (serviceability/service.py:179-240). */
-function lookup(s: Sim, c: Cluster, r: Rng, isRetry: boolean): void {
-  const p = s.scatter(c, r);
+function lookup(s: Sim, c: Cluster, r: Rng, isRetry: boolean, hh: Household | null = null): void {
+  const p = hh ? { lat: hh.lat, lng: hh.lng } : s.scatter(c, r);
   const near = s.nearestHub(p.lat, p.lng);
   if (s.p.itDown || (s.p.itBlip > 0 && r.chance(s.p.itBlip))) {       // nothing reaches the server
     s.count(near, s.p.itDown ? 'outageLost' : 'failedCalls');
+    if (hh) { shopFailed(s, hh, 'outage'); return; }
     if (!isRetry && r.chance(0.5)) retryAfterOutage(s, () => lookup(s, c, r, true), r);
     return;
   }
@@ -68,11 +74,14 @@ function lookup(s: Sim, c: Cluster, r: Rng, isRetry: boolean): void {
     s.count(near, 'misses');
     s.misses.set(cell, (s.misses.get(cell) ?? 0) + 1);
     if (r.chance(s.p.requestRate)) { s.count(near, 'requests'); s.requests.set(cell, (s.requests.get(cell) ?? 0) + 1); }
+    if (hh) shopFailed(s, hh, 'unserved');
     return;
   }
   const km = distanceKm(hub.lat, hub.lng, p.lat, p.lng);
   s.count(hub, 'lookupsServed');
-  s.count(hub, 'etaQuoteSum', etaMinutes(hub.status, km, s.p.packMinutes, s.p.minutesPerKm, s.p.busyPenaltyMin));
+  const eta = etaMinutes(hub.status, km, s.p.packMinutes, s.p.minutesPerKm, s.p.busyPenaltyMin);
+  s.count(hub, 'etaQuoteSum', eta);
+  if (hh) quoted(hh, eta);
   s.count(hub, 'kmToHubSum', km);
   // Step 3: the shop. The customer wants 1-3 items (scripts/simulate_orders.py:41-56); an item with nothing to
   // promise is hidden, so that line is lost.
@@ -83,18 +92,28 @@ function lookup(s: Sim, c: Cluster, r: Rng, isRetry: boolean): void {
     return k.popularity * s.taste(hub.id, k.id, s.day) * (nb && inRescue(daysLeft(nb.batch, s.t), 0, s.p.rescueWithinDays) ? 1 + s.p.rescueBoost : 1);
   });
   const wanted: { skuId: number; qty: number }[] = [];
-  for (let i = 0; i < nLines; i++) {
+  if (hh) {
+    // A household fills its pantry: units drawn one at a time by the same weights, at most 6 different items.
+    const units = unitsWanted(s, hh);
+    for (let i = 0; i < units; i++) {
+      const w = wanted.length >= 6 ? weights.map((x, k) => (wanted.some((l) => l.skuId === k) ? x : 0)) : weights;
+      if (!w.some((x) => x > 0)) break;
+      const k = r.weighted(w);
+      const line = wanted.find((l) => l.skuId === k);
+      if (line) line.qty++; else wanted.push({ skuId: k, qty: 1 });
+    }
+  } else for (let i = 0; i < nLines; i++) {
     const k = r.weighted(weights);
     if (weights[k] <= 0) continue;
     weights[k] = 0;
     wanted.push({ skuId: k, qty: r.chance(TWO_UNITS_CHANCE) ? 2 : 1 });
   }
-  const cust = { hub, lat: p.lat, lng: p.lng, cell, km, r, wanted, retried: false };
+  const cust: Cust = { hub, lat: p.lat, lng: p.lng, cell, km, r, wanted, retried: false, hh };
   const cart = buildCart(s, cust);
-  if (!cart.length) { s.count(hub, 'emptyShop'); return; }
+  if (!cart.length) { s.count(hub, 'emptyShop'); if (hh) shopFailed(s, hh, 'stockout'); return; }
   s.after(r.range(30, Math.max(31, s.p.browseMaxS)), () => attemptHold(s, cust, cart));
 }
-interface Cust { hub: Hub; lat: number; lng: number; cell: string; km: number; r: Rng; wanted: { skuId: number; qty: number }[]; retried: boolean }
+interface Cust { hub: Hub; lat: number; lng: number; cell: string; km: number; r: Rng; wanted: { skuId: number; qty: number }[]; retried: boolean; hh: Household | null }
 
 function buildCart(s: Sim, c: Cust): Line[] {
   const lines: Line[] = [];
@@ -126,15 +145,15 @@ export function nextBatch(s: Sim, hub: Hub, skuId: number): StockItem | null {
  *  on_hand - reserved - buffer >= qty. Source: app/modules/inventory/service.py:135-209. */
 function attemptHold(s: Sim, c: Cust, cart: Line[]): void {
   const hub = c.hub;
-  if (s.p.itDown) { s.count(hub, 'outageLost'); return; }
-  if (hub.status === 'closed') { s.count(hub, 'holdRefused'); return; }
+  if (s.p.itDown) { s.count(hub, 'outageLost'); if (c.hh) shopFailed(s, c.hh, 'outage'); return; }
+  if (hub.status === 'closed') { s.count(hub, 'holdRefused'); if (c.hh) shopFailed(s, c.hh, 'stockout'); return; }
   const ok = cart.every((l) => s.atp(hub, l.skuId) >= l.qty);
   if (!ok) {
     s.count(hub, 'holdRefused');                                 // 409 insufficient_stock: nothing is held
     if (!c.retried && c.r.chance(s.p.retryRate)) {
       c.retried = true;
-      s.after(20, () => { const again = buildCart(s, c); if (again.length) attemptHold(s, c, again); else s.count(hub, 'emptyShop'); });
-    }
+      s.after(20, () => { const again = buildCart(s, c); if (again.length) attemptHold(s, c, again); else { s.count(hub, 'emptyShop'); if (c.hh) shopFailed(s, c.hh, 'stockout'); } });
+    } else if (c.hh) shopFailed(s, c.hh, 'stockout');
     return;
   }
   for (const l of cart) hub.levels[l.skuId].reserved += l.qty;
@@ -143,8 +162,8 @@ function attemptHold(s: Sim, c: Cust, cart: Line[]): void {
   s.count(hub, 'holdsMade');
   // Step 5: pay, release, or walk away.
   const u = c.r.next();
-  if (u < s.p.abandonRate) return;                               // never paid: the sweeper frees the units
-  if (u < s.p.abandonRate + s.p.releaseRate) { s.after(c.r.range(30, 180), () => endHold(s, hub, hold, 'released')); return; }
+  if (u < s.p.abandonRate) { if (c.hh) shopFailed(s, c.hh, 'abandoned'); return; }   // never paid: the sweeper frees the units
+  if (u < s.p.abandonRate + s.p.releaseRate) { s.after(c.r.range(30, 180), () => { endHold(s, hub, hold, 'released'); if (c.hh) shopFailed(s, c.hh, 'abandoned'); }); return; }
   s.after(c.r.range(s.p.payMinMin, Math.max(s.p.payMinMin + 0.1, s.p.payMaxMin)) * 60, () => pay(s, c, hold, false));
 }
 
@@ -172,10 +191,11 @@ function pay(s: Sim, c: Cust, hold: Hold, secondTry: boolean): void {
   const hub = c.hub;
   // 409 hold_expired: the hold has run out, whether or not the sweeper has passed yet (inventory/service.py:220)
   if (hold.status === 'held' && hold.expiresAt <= s.t) endHold(s, hub, hold, 'expired');
-  if (hold.status !== 'held') { s.count(hub, 'holdExpiredRefusal'); return; }
+  if (hold.status !== 'held') { s.count(hub, 'holdExpiredRefusal'); if (c.hh) shopFailed(s, c.hh, 'stockout'); return; }
   if (s.p.payFail || s.p.itDown) {
     s.count(hub, 'payFailed');
     if (!secondTry) s.after(120, () => pay(s, c, hold, true));   // one more try; after that the hold runs out
+    else if (c.hh) shopFailed(s, c.hh, 'outage');
     return;
   }
   const order: Order = {
@@ -204,6 +224,7 @@ function pay(s: Sim, c: Cust, hold: Hold, secondTry: boolean): void {
     for (const t of job.tasks) t.item!.promised -= t.qty;
     s.count(hub, 'priceChanged');
     endHold(s, hub, hold, 'released');
+    if (c.hh) shopFailed(s, c.hh, 'stockout');
     return;
   }
   // Lines with no stock are born short, and their units come off the order (inventory/service.py:357-364).
@@ -222,6 +243,7 @@ function pay(s: Sim, c: Cust, hold: Hold, secondTry: boolean): void {
   s.recentOrders.push(order);
   if (s.recentOrders.length > 400) s.recentOrders.splice(0, 100);
   s.count(hub, 'holdsPaid'); s.count(hub, 'orders');
+  if (c.hh) paid(s, c.hh, order);
   s.emit('order.paid', hub, `${order.id} paid at ${hub.code}: ${order.units} units, INR ${order.value}`);
   s.refreshBusy(hub);
   kickPickers(s, hub);
@@ -237,6 +259,7 @@ function cancelOrder(s: Sim, hub: Hub, order: Order): void {
   for (const t of job.tasks) { if (t.status === 'pending' && t.item) t.item.promised -= t.qty; t.status = 'cancelled'; }
   for (const l of order.lines) { hub.levels[l.skuId].reserved -= l.qty; s.checkLow(hub, l.skuId); }
   s.count(hub, 'ordersCancelled');
+  if (order.hh !== undefined) { const h = s.households[order.hh]; h.pending = false; shopFailed(s, h, 'abandoned'); }
   s.emit('order.cancelled', hub, `${order.id} cancelled before picking`);
   s.refreshBusy(hub);
 }

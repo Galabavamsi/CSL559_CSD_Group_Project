@@ -10,6 +10,7 @@ professor asked to see the warehouse model as a working 3D model, with hubs in D
 | `research/workflows_and_actors.md` | Every flow step by step, with state machines, events, timers and failure branches |
 | `research/metrics_catalogue.md` | 116 metrics in the code, 25 that only the docs name, 15 gaps, and measured values |
 | `research/parameters_geography_code.md` | Every setting, the algorithms, seed data and coordinates, reusable code, API endpoints |
+| `research/agents_and_sizing.md` | Next round (2 December): customers as agents, a formula behind every asset, the exam's sizing question worked |
 | `research/hld_and_handbook.md` | The HLD's targets, sizing, flows A–E and failure modes; the handbook's numbers |
 | `FABLE_PROMPT.md` | The build task as it was given, kept unchanged. Its paths describe the set-up at the time: the simulator was built in a folder of its own next to this repository, which it only read |
 

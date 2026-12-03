@@ -37,13 +37,13 @@ export function checkInvariants(s: Sim): string[] {
     });
     // every unit is in exactly one place
     const p = hub.phys;
-    const places = p.dock + p.shelf + p.tote + p.bag + p.out + p.delivered + p.returned + p.lost + p.removed;
+    const places = p.dock + p.shelf + p.tote + p.bag + p.out + p.delivered + p.returned + p.lost + p.removed + p.street + p.streetSold;
     if (places !== p.received) bad.push(`${hub.code}: ${p.received} units received but ${places} accounted for`);
     if (p.shelf !== shelf) bad.push(`${hub.code}: shelf tally ${p.shelf} != rows ${shelf}`);
     if (p.tote !== tote) bad.push(`${hub.code}: tote tally ${p.tote} != rows ${tote}`);
     const dock = hub.dock.reduce((x, d) => x + d.unitsLeft, 0);
     if (p.dock !== dock) bad.push(`${hub.code}: dock tally ${p.dock} != lots ${dock}`);
-    for (const k of ['dock', 'shelf', 'tote', 'bag', 'out'] as const) if (p[k] < 0) bad.push(`${hub.code}: negative units in ${k}`);
+    for (const k of ['dock', 'shelf', 'tote', 'bag', 'out', 'street'] as const) if (p[k] < 0) bad.push(`${hub.code}: negative units in ${k}`);
     for (const o of hub.waiting) if (o.status !== 'packed') bad.push(`${hub.code}: ${o.id} waits for a trip but is ${o.status}`);
     for (const o of hub.crate) if (o && o.status !== 'packed' && o.status !== 'pooled' && o.status !== 'confirmed') bad.push(`${hub.code}: crate slot holds ${o.id}, which is ${o.status}`);
   }

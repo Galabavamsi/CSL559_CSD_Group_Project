@@ -2,6 +2,8 @@
 // and the planner that suggests new hub sites (Flow H).
 import { makeRng, type Rng } from '../core/rng';
 import { suggestSites } from '../rules/planning';
+import { KIND_KEY, vehicleDayCostINR, vehicleOf } from '../rules/vehicles';
+import { ambientFactor, inColdFactor, outOfColdFactor } from '../rules/temperature';
 import { daysLeft, isExpired } from '../rules/expiry';
 import type { Hub, StockItem } from '../model/types';
 import { ageBatch } from './supply';
@@ -64,18 +66,26 @@ function shrink(s: Sim): void {
   }
 }
 
-/** ASSUMPTION (case C10): while a hub's cold room is down, its chilled stock ages params.coldAging times as fast,
- *  and so do chilled packs waiting on any dock. */
+/** Chilled stock ages by Q10 (rules/temperature.ts): in the cold room at 1× when it holds 4 °C, faster when it runs
+ *  warm, and at room temperature while it is down (case C10). Chilled packs waiting on any dock age at room
+ *  temperature, and ambient stock ages faster in a heat wave. Runs every 10 minutes. */
 function coldRoom(s: Sim): void {
   for (const hub of s.hubs) {
-    const extra = (hub.p.coldAging - 1) * 600;
+    const extraIn = (inColdFactor(hub) - 1) * 600, extra = (outOfColdFactor(hub) - 1) * 600;
     const seen = new Set<number>();
-    if (hub.p.coldDown) for (const item of hub.items) {
+    if (extraIn > 0) for (const item of hub.items) {
       if (item.qty <= 0 || s.skus[item.skuId].zone !== 'chilled' || seen.has(item.batch.id)) continue;
-      seen.add(item.batch.id); ageBatch(item.batch, extra);
+      seen.add(item.batch.id); ageBatch(item.batch, extraIn);
     }
     for (const lot of hub.dock) if (lot.batch && lot.unitsLeft > 0 && s.skus[lot.listing.skuId].zone === 'chilled' && !seen.has(lot.batch.id)) {
       seen.add(lot.batch.id); ageBatch(lot.batch, extra);
+    }
+    // Ambient produce (onion, potato, banana) is taken to keep its catalogue shelf life at up to 30 °C; in a heat wave
+    // it ages by Q10 above that (ASSUMPTION: rules/temperature.ts, AMBIENT_REF_C).
+    const extraAmb = (ambientFactor(hub) - 1) * 600;
+    if (extraAmb > 0) for (const item of hub.items) {
+      if (item.qty <= 0 || s.skus[item.skuId].zone !== 'ambient' || seen.has(item.batch.id)) continue;
+      seen.add(item.batch.id); ageBatch(item.batch, extraAmb);
     }
   }
 }
@@ -146,7 +156,21 @@ function staffClock(s: Sim): void {
   for (const hub of s.hubs) {
     if (hub.status === 'closed') continue;
     hub.c.add('pickerShiftSeconds', hub.pickers.filter((p) => !p.leaving).length * 60);
-    hub.c.add('agentShiftSeconds', hub.agents.filter((a) => !a.leaving).length * 60);
+    const onDuty = hub.agents.filter((a) => !a.leaving).length;
+    hub.c.add('agentShiftSeconds', onDuty * 60);
+    // What a minute on duty costs: the agent's pay, and the vehicle's loss of value and upkeep spread over the 16
+    // hours the hub is open (energy is counted per km, in delivery.ts).
+    hub.c.add('agentPay', (onDuty * hub.p.agentCostPerHour) / 60);
+    const staff = hub.pickers.filter((p) => !p.leaving).length + hub.receivers.filter((r) => !r.leaving).length;
+    hub.c.add('staffPay', (staff * hub.p.staffCostPerHour) / 60);
+    hub.c.add('hubFixed', hub.p.hubFixedPerDay / (16 * 60));        // a day's rent and power, spread over the open hours
+    hub.c.add('itCost', hub.p.itPerHubDay / (16 * 60));
+    for (const a of hub.agents) {
+      if (a.leaving) continue;
+      const v = vehicleDayCostINR(vehicleOf(a.kind), 0, hub.p.inrPerKWh) / (16 * 60);
+      hub.c.add('vehicleCost', v);
+      hub.c.add(`spend_${KIND_KEY[a.kind]}`, v + hub.p.agentCostPerHour / 60);
+    }
   }
 }
 

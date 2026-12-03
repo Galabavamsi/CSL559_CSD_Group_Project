@@ -35,13 +35,13 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | Vehicle load factor | 19.9% | ≥ 80.0% | MISSED |
 | Coverage (lookups served) | 90.3% | ≥ 85.0% | met |
 | QC rejection rate | 5.08% | ≤ 8.00% | met |
-| On-time delivery | 97.4% | ≥ 95.0% | met |
+| On-time delivery | 97.0% | ≥ 95.0% | met |
 | Inventory days | 0.70 d | ≤ 1.50 d | met |
 
 ## Baseline sanity (SIM_SPEC 10.2)
 
 - Stock-out rate after 10:00 (mean of 5-minute readings, 10:00–22:00): 1.76% (target ≤ 2%).
-- Pooling factor at peak (18:00–21:00): 3.63 (target ≥ 3).
+- Pooling factor at peak (18:00–21:00): 3.65 (target ≥ 3).
 - Packed to rider p90 off-peak (12:00–16:00): 10.6 min. Expected to miss 300 s: a lone bag waits up to 10 minutes for company.
 
 ## Per hub (whole window)
@@ -51,11 +51,11 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | Orders per hub per day | 196 | 215 | 213 | 223 | 240 | 188 | 170 |
 | Order to packed (p90) | 96 s | 96 s | 99 s | 96 s | 96 s | 99 s | 95 s |
 | Fill rate | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 100.0% | 100.0% |
-| Packed to rider (p90) | 10.6 min | 10.5 min | 10.7 min | 10.4 min | 10.5 min | 10.5 min | 10.6 min |
+| Packed to rider (p90) | 10.6 min | 10.5 min | 10.7 min | 10.4 min | 10.6 min | 10.5 min | 10.6 min |
 | Pooling factor (orders per trip) | 2.88 | 2.99 | 2.96 | 3.10 | 3.43 | 2.85 | 2.79 |
-| km per order, pooled | 2.68 km | 2.90 km | 3.05 km | 2.06 km | 3.90 km | 4.01 km | 3.20 km |
-| Order to door (median) | 22.9 min | 24.2 min | 24.2 min | 21.5 min | 31.8 min | 25.7 min | 24.1 min |
-| On-time delivery | 99.0% | 100.0% | 99.5% | 100.0% | 90.8% | 94.1% | 99.4% |
+| km per order, pooled | 2.65 km | 2.89 km | 3.05 km | 2.06 km | 3.87 km | 4.01 km | 3.20 km |
+| Order to door (median) | 22.8 min | 24.0 min | 24.3 min | 21.5 min | 31.5 min | 26.2 min | 24.1 min |
+| On-time delivery | 98.9% | 100.0% | 99.5% | 99.5% | 89.0% | 94.1% | 99.4% |
 | Wastage | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 | Spoilage rate (north star) | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 | QC rejection rate | 2.74% | 13.5% | 3.82% | 3.10% | 2.91% | 5.87% | 3.34% |
@@ -83,10 +83,10 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | H4 | Farm-to-door time (median) | 36.8 h | delivered time − harvest time, median |
 | H6 | Orders per hub per day | 206 | paid orders ÷ hubs ÷ days |
 | Y2 | Pooling factor (orders per trip) | 3.00 | orders on trips ÷ trips |
-| H8 | Vehicle load factor | 19.9% | kg carried ÷ (trips × vehicle capacity) |
+| H8 | Vehicle load factor | 19.9% | kg carried ÷ (trips × vehicle payload) |
 | N6 | Coverage (lookups served) | 90.3% | lookups inside a zone that is serving ÷ all lookups |
 | F4 | QC rejection rate | 5.08% | rejected kg ÷ received kg |
-| H11 | On-time delivery | 97.4% | delivered within the promise ÷ delivered |
+| H11 | On-time delivery | 97.0% | delivered within the promise ÷ delivered |
 | H12 | Inventory days | 0.70 d | units on hand ÷ units sold a day |
 | C1 | Delivery-time quote (average) | 6.6 min | ceil(2 + 3 × km, + 5 if busy), averaged |
 | C2 | Distance to the serving hub (average) | 1.35 km | straight-line km from the address to its hub |
@@ -106,6 +106,15 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | Z1b | Hold expiry rate | 6.43% | holds expired ÷ holds made |
 | Z2 | Cancellation rate | 0.0% | cancelled orders ÷ paid orders |
 | Z10 | Share sold at the rescue price | 6.15% | rescue units sold ÷ units sold |
+| A1 | Households using us | No data | households that have not left |
+| A2 | People served | No data | people in the households that use us |
+| A3 | Household satisfaction (mean) | No data | mean of each household's smoothed experience: 1 on time and complete, 0 a failed delivery |
+| A4 | Household loyalty (mean) | No data | mean loyalty, the habit term of the choice logit |
+| A5 | Households that left | 0 | weekly chance θ ~ Beta(1.5, 98.5), × (1 + 3 × (1 − satisfaction)) |
+| A6 | Households that joined | 0 | Bass: (p + q × A ÷ M) × (M − A) a day per area |
+| A7 | Shopping trips lost to another shop | 0 | chose elsewhere by the logit, or went elsewhere after our shop failed them (56% of failures) |
+| A8 | Orders from subscriptions | 0.0% | subscription orders ÷ paid orders |
+| A9 | Days between a household's orders (median) | No data | time between two paid orders of one household, median |
 | I1 | Units on hand | 4,271 | sum of on hand |
 | I1b | Units held or promised | 20.10 | sum of reserved |
 | I2 | Available to promise | 4,251 | on hand − reserved − safety buffer |
@@ -147,7 +156,7 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | P10b | Orders being picked | 1.68 | jobs `picking` |
 | P11 | Hubs busy now | 0 | hubs with more than 5 unpacked orders |
 | P11b | Busy minutes | 0.0 min | time spent `busy` |
-| P13 | Bags late for a rider | 764 | packed bags that waited over 5 minutes |
+| P13 | Bags late for a rider | 789 | packed bags that waited over 5 minutes |
 | P15 | Empty-shelf reports | 1 | "Not on shelf" reports |
 | P15b | Units dropped from orders | 1 | units no bin could supply |
 | P16 | Substitutes offered | 0 | same category, no dearer, nearest in price |
@@ -156,24 +165,46 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | Z4 | Queue wait (p90) | 0 s | claim time − payment time, p90 |
 | Z5 | Pick accuracy | 100.0% | units found ÷ units looked for |
 | Z6 | Picker utilisation | 7.06% | time from claim to pack ÷ time on shift |
-| D1 | Bags waiting at the hub | 6.75 | packed orders on no trip |
-| D2 | Oldest bag has waited | 420 s | now − packed_at of the first in the queue |
-| D4 | Planned km per trip | 9.33 km | trip km (straight × 1.7) ÷ trips |
-| D5 | Trip duration (median) | 32.3 min | trip done − trip formed, median |
+| D1 | Bags waiting at the hub | 7.01 | packed orders on no trip |
+| D2 | Oldest bag has waited | 425 s | now − packed_at of the first in the queue |
+| D4 | Planned km per trip | 9.31 km | trip km (straight × 1.7) ÷ trips |
+| D5 | Trip duration (median) | 31.7 min | trip done − trip formed, median |
 | Z8 | Delivery success rate | 98.1% | stops delivered ÷ stops |
 | D6 | Failed deliveries | 28 | stops ended as nobody_home, refused, not_found or a locked code |
 | D7 | Door-code tries per stop | 1.00 | codes typed ÷ stops |
-| D8 | Agents free now | 21.54 | on duty with no trip |
-| D9 | Trips out now | 13.46 | trips `assigned` or `out` |
-| D10 | Units per stop | 2.74 | units delivered ÷ stops delivered |
+| D8 | Agents free now | 21.48 | on duty with no trip |
+| D9 | Trips out now | 13.43 | trips `assigned` or `out` |
+| D10 | Units per stop | 2.73 | units delivered ÷ stops delivered |
 | Y1 | Order to door (median) | 24.6 min | delivered_at − paid_at, median |
-| Y1b | Order to door (p90) | 40.6 min | delivered_at − paid_at, p90 |
-| Y3 | km per order, pooled | 3.11 km | trip km ÷ orders on trips |
+| Y1b | Order to door (p90) | 41.3 min | delivered_at − paid_at, p90 |
+| Y3 | km per order, pooled | 3.10 km | trip km ÷ orders on trips |
 | Y3b | km per order, without pooling | 4.56 km | 2 × straight × 1.7 for each order alone ÷ orders on trips |
-| Y3c | km saved by pooling | 31.9% | 1 − pooled km ÷ km with every order alone |
-| Y4 | Units wasted | 77 | units written off as expiry or damage + units in bags that came back [design] |
-| Z7 | Agent utilisation | 46.0% | time on trips ÷ time on duty |
-| X5 | Delivery cost per order (estimate) | ₹35 | agent hours on duty × cost per hour ÷ stops |
+| Y3c | km saved by pooling | 32.1% | 1 − pooled km ÷ km with every order alone |
+| Y4 | Units wasted | 80 | units written off as expiry or damage + units in bags that came back [design] |
+| Z7 | Agent utilisation | 45.9% | time on trips ÷ time on duty |
+| X5 | Delivery cost per order (estimate) | ₹38 | (agent pay + vehicle capex ÷ life + upkeep + kWh × tariff) ÷ stops |
+| X10 | Delivery cost per kg | ₹23 | the same spend ÷ kg delivered |
+| X11 | kg delivered per agent-day | 67 kg | kg delivered ÷ agent-days on duty (16 h) |
+| X12 | Agent time spent charging | 0.39% | seconds on charge ÷ seconds on duty |
+| X13 | Charges during the day | 44 | times a vehicle went on charge because it could not make the next trip |
+| X14 | Trips longer than a full charge | 0 | trips planned longer than the vehicle's range (they still go) |
+| X15 | Electricity per order | 0.09 | kWh used ÷ stops made |
+| V1a | Trips by e-scooter | 100.0% | trips made by e-scooter ÷ trips |
+| V1b | Cost per kg, e-scooter | ₹23 | pay, vehicle and electricity for agents riding e-scooters ÷ kg they delivered |
+| V2a | Trips by battery cart | 0.0% | trips made by battery cart ÷ trips |
+| V2b | Cost per kg, battery cart | No data | pay, vehicle and electricity for agents riding battery carts ÷ kg they delivered |
+| V3a | Trips by electric auto | 0.0% | trips made by electric auto ÷ trips |
+| V3b | Cost per kg, electric auto | No data | pay, vehicle and electricity for agents riding electric autos ÷ kg they delivered |
+| V4a | Trips by bicycle | 0.0% | trips made by bicycle ÷ trips |
+| V4b | Cost per kg, bicycle | No data | pay, vehicle and electricity for agents riding bicycles ÷ kg they delivered |
+| M1 | Street sales | ₹0 | last-day stock sold from a partner's cart |
+| M2 | Street stock sold | No data | units sold in the street ÷ units taken out |
+| M3 | Profit a hub a day | ₹-8,697 | income − costs, a hub a day (the Accounts tab lists every line) |
+| M4 | Profit per order | ₹-42 | (income − costs) ÷ paid orders |
+| M5 | Gross margin | 51.8% | (income − produce bought) ÷ income |
+| M6 | Orders a hub needs a day to break even | 424 | costs paid by the hour or day ÷ what each order contributes after its produce, fees and electricity |
+| M7 | A rider earns a day | ₹1,440 | (hourly pay + street commission) ÷ agent-days of 16 h |
+| X16 | Lowest charge left now | 17.09 km | the fewest road km any agent has left |
 | S1 | Units sold a day | 3,953 | units sold ÷ days |
 | S2 | Forecast daily demand | 3,842 | weekday average of the last four weeks, summed over SKUs |
 | S4 | Reorder points (sum) | 6,383 | ceil(d × L + 1.65 × σ × √L), summed |
@@ -184,8 +215,8 @@ Figures are over the whole window. A state figure (stock-out rate, bags waiting,
 | N5 | Demand the best new site would gain | 87.98 | greedy choice: the site whose 3 km reach covers the most unmet demand |
 | N7 | Zone cells | 1,502 | H3 resolution-9 cells owned |
 | N8 | Hubs open | 7 | hubs not closed |
-| T3 | Events published | 4,854 | events written to the outbox |
-| T6 | Seconds since a hub's last event | 34.3 min | now − last event, the longest of the hubs |
+| T3 | Events published | 4,898 | events written to the outbox |
+| T6 | Seconds since a hub's last event | 34.4 min | now − last event, the longest of the hubs |
 | T9 | Requests lost to an outage | 0 | lookups and holds that could not reach the server |
 | X6 | Revenue | ₹1,17,772 | value sold (estimate) |
 | X7 | Farmer payout | ₹56,821 | accepted kg × ask price; demo farms ask 55% of the selling price |

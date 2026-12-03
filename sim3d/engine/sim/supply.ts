@@ -6,6 +6,7 @@ import { distanceKm } from '../geo/distance';
 import { errorSpread, reorderLevels, weekdayAverage, scoredDays } from '../rules/forecast';
 import { daysLeftAtDrop, nextDropSlot, unitsFromLot } from '../rules/intake';
 import { expiresAt } from '../rules/expiry';
+import { outOfColdFactor } from '../rules/temperature';
 import catalogueJson from '../../data/catalogue.json';
 import type { Batch, DockLot, Farm, Hub, Listing, Receiver, Sku } from '../model/types';
 import { DAY, HOUR } from './time';
@@ -251,8 +252,8 @@ function weigh(s: Sim, hub: Hub, rc: Receiver, lot: DockLot): void {
     const { acceptedG, units, trimG } = unitsFromLot(receivedG, rejectedG, sku.grams);
     const batch: Batch = { id: ++s.ids.batch, code: `L${l.id}`, skuId: sku.id, hubId: hub.id, harvestDay: l.harvestDay, harvestT: l.harvestDay * DAY + 5 * HOUR,
       expiryDay: l.harvestDay + sku.shelfLifeDays, lifeLostS: 0, grade: frac < 0.04 ? 'A' : frac < 0.1 ? 'B' : 'C', farmId: l.farm.id, flaggedDay: -99 };
-    // ASSUMPTION (case C6): chilled produce waiting outside the cold room ages faster.
-    if (sku.zone === 'chilled') ageBatch(batch, (hub.p.coldAging - 1) * (s.t - lot.arrivedAt));
+    // Case C6: chilled produce waiting outside the cold room ages faster, by Q10 at room temperature (rules/temperature.ts).
+    if (sku.zone === 'chilled') ageBatch(batch, (outOfColdFactor(hub) - 1) * (s.t - lot.arrivedAt));
     lot.weighedAt = s.t; lot.units = units; lot.unitsLeft = units; lot.batch = batch; lot.receivedG = receivedG;
     l.status = 'received'; l.farm.receivedG += receivedG; l.farm.rejectedG += rejectedG;
     hub.expected.splice(hub.expected.indexOf(l), 1);

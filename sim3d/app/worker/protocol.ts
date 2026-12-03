@@ -1,5 +1,7 @@
 // Messages between the page and the engine worker.
 import type { HubSnap, RegionSnap, StaticWorld, ZoneCells } from '../../engine/snapshot';
+import type { Capacity, Fleet } from '../../engine/sizing';
+import type { Accounts } from '../../engine/accounts';
 
 export type ToWorker =
   | { type: 'init'; seed: number }
@@ -21,6 +23,9 @@ export interface MetricsMsg {
   sparkN: number;
   params: Record<string, number>; hubParams: Record<number, Record<string, number>>;
   recovery: { id: string; name: string; minutes: number | null; since: number }[];
+  capacity: Capacity;                                    // what each station could handle a day, and which binds
+  accounts: Accounts;                                    // profit and loss over the run
+  fleet: Fleet;                                          // each vehicle: agents, trips, kg, cost per kg
 }
 export interface DetailMsg {
   type: 'detail'; metric: number; level: string;
@@ -33,7 +38,7 @@ export type FromWorker =
   | { type: 'snap'; snap: RegionSnap; base: RegionSnap | null; speed: number; playing: boolean; actualSpeed: number; hub: HubSnap | null; baseHub: HubSnap | null;
       story: ReturnType<typeof import('../../engine/snapshot').orderStory>; jumping: boolean }
   | MetricsMsg | DetailMsg
-  | { type: 'heat'; cells: string[]; weight: Float32Array; sites: { x: number; z: number; lat: number; lng: number; radiusKm: number; gain: number }[]; orderCells: string[]; orderCount: Float32Array }
+  | { type: 'heat'; cells: string[]; weight: Float32Array; sites: { x: number; z: number; lat: number; lng: number; radiusKm: number; gain: number }[]; orderCells: string[]; orderCount: Float32Array; households: Float32Array }
   | { type: 'toast'; text: string; bad?: boolean }
   | { type: 'error'; text: string };
 export const SPARK = 72;      // points in a tile's sparkline: six hours at five minutes

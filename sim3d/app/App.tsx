@@ -9,6 +9,7 @@ import { MetricDetail } from './panels/MetricDetail';
 import { CompareTable, HubSide, StoryCard } from './panels/Side';
 import { Demo } from './panels/Demo';
 import { CausalGraph, Credits } from './panels/Extra';
+import { Sizing } from './panels/Sizing';
 
 /** One error boundary per panel: a fault in one panel leaves the others, and the simulation, running. */
 class Boundary extends Component<{ name: string; children: ReactNode }, { err: string | null }> {
@@ -46,6 +47,7 @@ function TimeBar() {
       <div className="group">
         <button onClick={() => set({ demo: demo < 0 ? 0 : -1 })} className={demo >= 0 ? 'on' : ''}>Guided demo</button>
         <button onClick={() => set({ panel: 'graph' })}>Cause and effect</button>
+        <button onClick={() => set({ panel: 'sizing' })} title="How many people the hubs can serve, what limits them, and the exam's sizing">Sizing</button>
         <button onClick={() => set({ panel: 'credits' })} title="About, sources and photo credits">About</button>
       </div>
       <div className="status">
@@ -141,6 +143,7 @@ export function App() {
       {detailMetric !== null && <Boundary name="The metric details"><MetricDetail /></Boundary>}
       {panel === 'graph' && <Boundary name="The cause-and-effect graph"><CausalGraph /></Boundary>}
       {panel === 'credits' && <Credits />}
+      {panel === 'sizing' && <Boundary name="The sizing panel"><Sizing /></Boundary>}
       <div className="toasts" aria-live="polite">{toasts.map((t) => <div key={t.id} className={t.bad ? 'toast bad' : 'toast'}>{t.text}</div>)}</div>
       {error && <div className="fatal"><b>Something went wrong in the engine.</b><pre>{error}</pre><button onClick={() => location.reload()}>Reload (same seed, same run)</button> <button onClick={() => useUi.getState().set({ error: null })}>Dismiss</button></div>}
       {!world && <div className="loading">Starting the engine and running the warm-up day…</div>}

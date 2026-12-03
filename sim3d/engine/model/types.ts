@@ -14,7 +14,7 @@ export interface Bin { idx: number; code: string; zone: Zone; walkSeq: number; c
 export interface Batch {
   id: number; code: string; skuId: number; hubId: number; harvestDay: number; harvestT: number;
   expiryDay: number;            // the last day it may be sold (India date as a day number)
-  lifeLostS: number;            // extra ageing carried over, while outside the cold (ASSUMPTION, params.coldAging)
+  lifeLostS: number;            // extra ageing carried over, while outside the cold (Q10 at the temperature it sat at: rules/temperature.ts)
   grade: 'A' | 'B' | 'C'; farmId: number; flaggedDay: number;
 }
 /** Stock of one batch in one bin. `qty` is what the system believes; `shelf` is what is really there. They differ
@@ -31,6 +31,7 @@ export interface Order {
   lines: Line[]; status: OrderStatus; hold: Hold; job: Job | null; trip: Trip | null;
   units: number; kg: number; value: number; etaQuoteMin: number; crateSlot: number;
   tPaid: number; tPacked: number; tPooled: number; tOut: number; tDone: number; harvestT: number; farmId: number;
+  hh?: number;                  // the household that placed it, in household mode (sim/households.ts)
 }
 export type JobState = 'created' | 'picking' | 'packed' | 'handed_over' | 'cancelled';
 export type TaskStatus = 'pending' | 'picked' | 'short' | 'reallocated' | 'cancelled' | 'substituted';
@@ -49,7 +50,9 @@ export interface Picker {
 export interface Receiver { id: number; hubId: number; state: 'idle' | 'weighing' | 'putaway'; lot: DockLot | null; leaving: boolean; t0: number; t1: number; binIdx: number }
 export interface Agent {
   id: number; hubId: number; onDuty: boolean; freeSince: number | null; trip: Trip | null; leaving: boolean;
-  x0: number; z0: number; x1: number; z1: number; t0: number; t1: number; state: 'idle' | 'loading' | 'riding' | 'door' | 'returning';
+  x0: number; z0: number; x1: number; z1: number; t0: number; t1: number; state: 'idle' | 'loading' | 'riding' | 'door' | 'returning' | 'charging' | 'street';
+  kmLeft: number;               // road km left on this charge (rules/vehicles.ts)
+  kind: number;                 // the vehicle it rides: an index into VEHICLES (rules/vehicles.ts)
 }
 export type StopStatus = 'waiting' | 'loaded' | 'delivered' | 'failed';
 export interface Stop { order: Order; seq: number; status: StopStatus; tries: number; reason: string }
@@ -76,7 +79,7 @@ export interface Hub {
   pickers: Picker[]; receivers: Receiver[]; agents: Agent[]; dock: DockLot[]; expected: Listing[];
   holds: number; openTrips: number; lastEventAt: number; sales: Map<number, number>[];
   c: HubCounters;
-  phys: { received: number; dock: number; shelf: number; tote: number; bag: number; out: number; delivered: number; returned: number; lost: number; removed: number };
+  phys: { received: number; dock: number; shelf: number; tote: number; bag: number; out: number; delivered: number; returned: number; lost: number; removed: number; street: number; streetSold: number };
   expectedDaily: number[];                     // expected units a day per SKU (from the demand model), for history
 }
 export interface Cluster { idx: number; name: string; city: string; lat: number; lng: number; spreadKm: number; lookups: number; unserved: boolean }

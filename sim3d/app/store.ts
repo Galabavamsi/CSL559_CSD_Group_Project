@@ -14,7 +14,7 @@ export interface UiState {
   hub: HubSnap | null; story: any; follow: string | null | undefined;
   toasts: { id: number; text: string; bad?: boolean }[];
   fps: number; detailLevel: number; contextLost: boolean; error: string | null;
-  tab: string; panel: 'none' | 'credits' | 'graph' | 'help'; demo: number;      // demo: -1 off, else the step
+  tab: string; panel: 'none' | 'credits' | 'graph' | 'help' | 'sizing'; demo: number;      // demo: -1 off, else the step
   set(p: Partial<UiState>): void;
   toast(text: string, bad?: boolean): void;
 }

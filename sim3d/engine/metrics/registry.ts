@@ -5,6 +5,8 @@ import { percentile } from './percentile';
 import type { CounterName, SampleName } from './counters';
 import type { Hub } from '../model/types';
 import { inRescue } from '../rules/rescue';
+import { KIND_KEY, VEHICLES } from '../rules/vehicles';
+import { accountsOf } from '../accounts';
 import { daysLeft, isExpired } from '../rules/expiry';
 import { wapeByHub } from '../sim/supply';
 import type { Sim } from '../sim/sim';
@@ -133,8 +135,8 @@ pct('farmToDoorH', 'H4', 'Farm-to-door time (median)', 'delivery', 'h', 'hld', '
 def('ordersPerHubDay', 'H6', 'Orders per hub per day', 'customer', 'n', 'hld', 'up', 'paid orders ÷ hubs ÷ days', 'HLD p.12',
   (c) => c.d('orders') / Math.max(1, c.hubs.length) / c.days, { window: 'run', hld: { op: '>=', value: 300 }, note: 'The HLD\'s pilot size. The baseline runs lower: see docs/MODEL.md, "Chilled space".' });
 rate('poolingFactor', 'Y2', 'Pooling factor (orders per trip)', 'delivery', 'n', 'docs', 'up', ['tripOrders'], ['trips'], 'orders on trips', 'trips', 'HLD p.18; docs/DESIGN.md:575', { hld: { op: '>=', value: 4 }, note: 'The HLD target is at peak.' });
-def('vehicleLoad', 'H8', 'Vehicle load factor', 'delivery', '%', 'sim', 'up', 'kg carried ÷ (trips × vehicle capacity)', 'HLD p.18; capacity 25 kg is an ASSUMPTION',
-  (c) => ratio(c.d('tripKg'), c.d('trips') * c.s.p.vehicleKg), { hld: { op: '>=', value: 0.8 } });
+def('vehicleLoad', 'H8', 'Vehicle load factor', 'delivery', '%', 'sim', 'up', 'kg carried ÷ (trips × vehicle payload)', 'HLD p.18; payloads in engine/rules/vehicles.ts (scooter 25 kg ASSUMPTION; cart 50 kg and auto 300 kg from the exam)',
+  (c) => ratio(c.d('tripKg'), c.d('tripCapKg')), { hld: { op: '>=', value: 0.8 } });
 rate('coverage', 'N6', 'Coverage (lookups served)', 'network', '%', 'code', 'up', ['lookupsServed'], ['lookups'], 'lookups inside a zone that is serving', 'all lookups', 'app/modules/network_planning/service.py; HLD p.18', { hld: { op: '>=', value: 0.85 } });
 rate('qcRejection', 'F4', 'QC rejection rate', 'farm', '%', 'code', 'down', ['rejectedG'], ['receivedG'], 'rejected kg', 'received kg', 'app/modules/farms/service.py:95-104; HLD p.18', { window: 'run', hld: { op: '<=', value: 0.08 } });
 rate('onTime', 'H11', 'On-time delivery', 'delivery', '%', 'sim', 'up', ['onTime'], ['stopsDelivered'], 'delivered within the promise', 'delivered', 'HLD p.18; the 50-minute promise is an ASSUMPTION', { hld: { op: '>=', value: 0.95 } });
@@ -162,6 +164,22 @@ rate('holdConversion', 'Z1', 'Hold conversion', 'customer', '%', 'gap', 'up', ['
 rate('holdExpiryRate', 'Z1b', 'Hold expiry rate', 'customer', '%', 'gap', 'down', ['holdsExpired'], ['holdsMade'], 'holds expired', 'holds made', 'gap');
 rate('cancellationRate', 'Z2', 'Cancellation rate', 'customer', '%', 'gap', 'down', ['ordersCancelled'], ['orders'], 'cancelled orders', 'paid orders', 'gap');
 rate('rescueShare', 'Z10', 'Share sold at the rescue price', 'customer', '%', 'gap', 'down', ['rescueUnitsSold'], ['unitsSold'], 'rescue units sold', 'units sold', 'gap', { window: 'run' });
+
+// =========================================================================== households (household mode only)
+const HH = 'engine/sim/households.ts; sim3d-brief/research/agents_and_sizing.md 3';
+const activeHh = (c: Ctx) => { const ids = new Set(c.hubs.map((h) => h.id)); return c.s.households.filter((h) => h.active && ids.has(h.hubId)); };
+const meanOf = (c: Ctx, f: (h: (typeof c.s.households)[number]) => number) => { const a = activeHh(c); return a.length && c.s.p.householdMode ? a.reduce((x, h) => x + f(h), 0) / a.length : null; };
+state('hhActive', 'A1', 'Households using us', 'customer', 'n', 'sim', 'up', 'households that have not left', HH,
+  (c) => (c.s.p.householdMode ? activeHh(c).length : null));
+state('peopleServed', 'A2', 'People served', 'customer', 'n', 'sim', 'up', 'people in the households that use us', HH,
+  (c) => (c.s.p.householdMode ? activeHh(c).reduce((x, h) => x + h.size, 0) : null), { note: 'How many people the network feeds some of their produce to. The exam\'s sizing (agents_and_sizing.md 2.1) is the whole need; this is the share that comes to us.' });
+state('hhSatisfaction', 'A3', 'Household satisfaction (mean)', 'customer', '%', 'sim', 'up', 'mean of each household\'s smoothed experience: 1 on time and complete, 0 a failed delivery', HH, (c) => meanOf(c, (h) => h.satisfaction));
+state('hhLoyalty', 'A4', 'Household loyalty (mean)', 'customer', '%', 'sim', 'up', 'mean loyalty, the habit term of the choice logit', HH, (c) => meanOf(c, (h) => h.loyalty));
+tally('hhChurned', 'A5', 'Households that left', 'customer', 'n', 'sim', 'down', ['hhChurned'], 'weekly chance θ ~ Beta(1.5, 98.5), × (1 + 3 × (1 − satisfaction))', 'Fader & Hardie 2007; ' + HH, { window: 'run' });
+tally('hhAdopted', 'A6', 'Households that joined', 'customer', 'n', 'sim', 'up', ['hhAdopted'], 'Bass: (p + q × A ÷ M) × (M − A) a day per area', 'Bass 1969; ' + HH, { window: 'run' });
+tally('hhLostToShop', 'A7', 'Shopping trips lost to another shop', 'customer', 'n', 'sim', 'down', ['hhLostToShop', 'hhElsewhere'], 'chose elsewhere by the logit, or went elsewhere after our shop failed them (56% of failures)', 'Gruen, Corsten & Bharadwaj 2002; ' + HH);
+rate('subShareOrders', 'A8', 'Orders from subscriptions', 'customer', '%', 'sim', 'none', ['subOrders'], ['orders'], 'subscription orders', 'paid orders', HH);
+pct('orderGapDays', 'A9', 'Days between a household\'s orders (median)', 'customer', 'days', 'sim', 'orderGapDays', 0.5, 'time between two paid orders of one household, median', HH, { window: 'run' });
 
 // =========================================================================== inventory
 state('onHand', 'I1', 'Units on hand', 'inventory', 'n', 'code', 'none', 'sum of on hand', 'app/modules/inventory/service.py', onHand);
@@ -243,8 +261,36 @@ def('poolingSaving', 'Y3c', 'km saved by pooling', 'delivery', '%', 'docs', 'up'
 def('unitsWasted', 'Y4', 'Units wasted', 'delivery', 'n', 'docs', 'down', 'units written off as expiry or damage + units in bags that came back [design]', 'docs/DESIGN.md:576',
   (c) => c.d('writeOffExpiry') + c.d('writeOffDamage') + c.d('unitsReturned'), { window: 'run' });
 rate('agentUtil', 'Z7', 'Agent utilisation', 'delivery', '%', 'gap', 'none', ['agentBusySeconds'], ['agentShiftSeconds'], 'time on trips', 'time on duty', 'gap');
-def('deliveryCost', 'X5', 'Delivery cost per order (estimate)', 'money', 'INR', 'sim', 'down', 'agent hours on duty × cost per hour ÷ stops', 'ASSUMPTION: agent cost per hour',
-  (c) => ratio((c.d('agentShiftSeconds') / 3600) * c.s.p.agentCostPerHour, c.d('stops')));
+const deliverySpend = (c: Ctx) => c.d('agentPay') + c.d('vehicleCost') + c.d('energyCost');
+const spendParts = (den: CounterName, denLabel: string) => (c: Ctx) => ({ num: deliverySpend(c), den: c.d(den), numLabel: 'agent pay + vehicle wear and upkeep + electricity (INR)', denLabel });
+def('deliveryCost', 'X5', 'Delivery cost per order (estimate)', 'money', 'INR', 'sim', 'down', '(agent pay + vehicle capex ÷ life + upkeep + kWh × tariff) ÷ stops',
+  'ASSUMPTION: agent cost per hour; vehicles in engine/rules/vehicles.ts; Rs 7.02/kWh (Chhattisgarh EV tariff 2025-26)',
+  (c) => ratio(deliverySpend(c), c.d('stops')), {}, spendParts('stops', 'stops made'));
+def('costPerKg', 'X10', 'Delivery cost per kg', 'money', 'INR', 'sim', 'down', 'the same spend ÷ kg delivered', 'exam A3: "the estimated cost of delivering 1 kg"',
+  (c) => ratio(deliverySpend(c), c.d('kgDelivered')), {}, spendParts('kgDelivered', 'kg delivered'));
+rate('kgPerAgentDay', 'X11', 'kg delivered per agent-day', 'delivery', 'kg', 'sim', 'up', ['kgDelivered'], ['agentShiftSeconds'], 'kg delivered', 'agent-days on duty (16 h)', 'simulator', {}, 16 * 3600);
+rate('chargeShare', 'X12', 'Agent time spent charging', 'delivery', '%', 'sim', 'down', ['chargeSeconds'], ['agentShiftSeconds'], 'seconds on charge', 'seconds on duty', 'simulator: range in engine/rules/vehicles.ts');
+tally('charges', 'X13', 'Charges during the day', 'delivery', 'n', 'sim', 'down', ['charges'], 'times a vehicle went on charge because it could not make the next trip', 'simulator');
+tally('overRange', 'X14', 'Trips longer than a full charge', 'delivery', 'n', 'sim', 'down', ['overRange'], 'trips planned longer than the vehicle\'s range (they still go)', 'simulator');
+rate('energyPerOrder', 'X15', 'Electricity per order', 'delivery', 'n', 'sim', 'down', ['energyKWh'], ['stops'], 'kWh used', 'stops made', 'kWh per km in engine/rules/vehicles.ts (ASSUMPTION)');
+for (const [i, k] of KIND_KEY.entries()) {
+  const name = VEHICLES[i].name;
+  rate(`tripShare_${k}`, `V${i + 1}a`, `Trips by ${name.toLowerCase()}`, 'delivery', '%', 'sim', 'none', [`trips_${k}` as CounterName], ['trips'], `trips made by ${name.toLowerCase()}`, 'trips', 'mixed fleet: engine/sim/delivery.ts (chooseAgent)');
+  rate(`costPerKg_${k}`, `V${i + 1}b`, `Cost per kg, ${name.toLowerCase()}`, 'money', 'INR', 'sim', 'down', [`spend_${k}` as CounterName], [`kg_${k}` as CounterName], `pay, vehicle and electricity for agents riding ${name.toLowerCase()}s`, `kg they delivered`, 'engine/rules/vehicles.ts');
+}
+// ---- street selling and the accounts (engine/sim/street.ts, engine/accounts.ts)
+tally('streetSales', 'M1', 'Street sales', 'money', 'INR', 'sim', 'up', ['streetSales'], 'last-day stock sold from a partner\'s cart', 'engine/sim/street.ts', { window: 'run' });
+rate('streetSellThrough', 'M2', 'Street stock sold', 'inventory', '%', 'sim', 'up', ['streetUnits'], ['streetLoaded'], 'units sold in the street', 'units taken out', 'engine/sim/street.ts', { window: 'run' });
+const acc = (c: Ctx) => accountsOf(c, c.s.p, c.hubs.length);
+def('profitPerHubDay', 'M3', 'Profit a hub a day', 'money', 'INR', 'sim', 'up', 'income − costs, a hub a day (the Accounts tab lists every line)', 'engine/accounts.ts', (c) => (c.d('orders') > 0 ? acc(c).profitPerHubDay : null), { window: 'run' });
+def('profitPerOrder', 'M4', 'Profit per order', 'money', 'INR', 'sim', 'up', '(income − costs) ÷ paid orders', 'engine/accounts.ts', (c) => acc(c).profitPerOrder, { window: 'run' });
+def('grossMargin', 'M5', 'Gross margin', 'money', '%', 'sim', 'up', '(income − produce bought) ÷ income', 'engine/accounts.ts',
+  (c) => { const inc = c.d('revenue') + c.d('streetSales') + c.d('orders') * c.s.p.deliveryFeeINR; return inc > 0 ? 1 - c.d('farmerPayout') / inc : null; }, { window: 'run' });
+def('breakEvenOrders', 'M6', 'Orders a hub needs a day to break even', 'money', 'n', 'sim', 'down', 'costs paid by the hour or day ÷ what each order contributes after its produce, fees and electricity', 'engine/accounts.ts',
+  (c) => (c.d('orders') > 0 ? acc(c).breakEvenOrdersPerHubDay : null), { window: 'run' });
+def('riderPerDay', 'M7', 'A rider earns a day', 'money', 'INR', 'sim', 'none', '(hourly pay + street commission) ÷ agent-days of 16 h', 'engine/accounts.ts', (c) => acc(c).riderPerDay, { window: 'run', note: 'A 16-hour agent-day is the hub\'s open day, which two shifts would share; the hourly figure is in the Accounts tab.' });
+state('rangeLeft', 'X16', 'Lowest charge left now', 'delivery', 'km', 'sim', 'up', 'the fewest road km any agent has left', 'simulator',
+  (c) => { let m: number | null = null; for (const h of c.hubs) for (const a of h.agents) if (!a.leaving) m = m === null ? a.kmLeft : Math.min(m, a.kmLeft); return m; });
 
 // =========================================================================== supply and forecast
 def('dailySales', 'S1', 'Units sold a day', 'supply', 'n', 'code', 'up', 'units sold ÷ days', 'app/modules/forecasting/service.py', (c) => c.d('unitsSold') / c.days, { window: 'run' });

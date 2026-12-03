@@ -8,11 +8,15 @@ const GROUPS = ['Preset', 'Supply', 'Hub', 'Demand', 'Delivery', 'Planning', 'Pl
 const GROUP_NAME: Record<string, string> = { Preset: 'Presets', Supply: 'Supply side (farmers)', Hub: 'Inside the hub', Demand: 'Demand side (customers)', Delivery: 'Delivery side (agents)', Planning: 'Planning', Platform: 'Platform' };
 const SLIDER_GROUPS: [string, string[]][] = [
   ['Staff', ['pickers', 'receivers', 'agents', 'pickSpeed', 'receiverSpeed']],
+  ['Households (agents)', ['householdMode', 'subShare', 'churnMult', 'bassP', 'bassQ', 'hhPenetration']],
   ['Demand', ['demandMult', 'peakMult', 'newAreaMult', 'abandonRate', 'retryRate', 'cancelRate', 'requestRate']],
   ['Picking', ['walkStepS', 'scanS', 'packS', 'batchPickBacklog', 'batchSize', 'busyBacklog', 'stagingBags']],
   ['Delivery', ['poolMinOrders', 'poolMaxWaitMin', 'tripMaxOrders', 'rideKmh', 'doorMin', 'failRate', 'wrongCodeRate', 'onTimeMin', 'roadFactor']],
+  ['Vehicles and fleet', ['vehicleKind', 'fleetAuto', 'fleetCart', 'fleetBike', 'bikeMaxTripKm', 'batteryHealth', 'swapMin', 'inrPerKWh', 'agentCostPerHour']],
+  ['Street selling', ['streetOn', 'streetHour', 'streetHours', 'streetDaysLeft', 'streetShare', 'streetDiscount', 'streetCommission', 'streetBuyersPerStop', 'streetBuyChance']],
+  ['Accounts', ['staffCostPerHour', 'hubFixedPerDay', 'paymentFeeRate', 'deliveryFeeINR', 'itPerHubDay']],
   ['Farms and intake', ['supplyMult', 'noShowRate', 'lateMeanMin', 'rejectMean', 'harvestAgeDays', 'requestMargin', 'farmAcceptRate', 'weighBaseMin', 'putawayS', 'hubCapacityKg']],
-  ['Stock', ['holdMinutes', 'shrinkPerDay', 'coldAging', 'rescueDiscount', 'rescueBoost', 'safetyBuffer', 'countsPerDay', 'forecastBias']],
+  ['Stock', ['holdMinutes', 'shrinkPerDay', 'q10', 'ambientC', 'coldRoomC', 'rescueDiscount', 'rescueBoost', 'safetyBuffer', 'countsPerDay', 'forecastBias']],
 ];
 
 function CaseRow({ id }: { id: string }) {

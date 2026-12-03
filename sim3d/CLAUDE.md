@@ -48,13 +48,15 @@ YYYY-MM-DD HH:MM | what changed, in one or two lines | how it was checked | comm
 | --- | --- |
 | Run the app | `npm run dev`, then `http://localhost:5173` |
 | Build for the demo | `npm run build`, then `npx serve dist` |
-| Tests (87, about 50 s) | `npm test` |
+| Tests (121, about 3 min) | `npm test` |
 | Type-check | `npm run typecheck` |
 | Smoke test of the built app | `npx playwright test` (build first) |
 | One case, headless | `npm run sim -- --scenario C7 --seed 42` |
 | Every case | `npm run sim -- --scenario all --seed 42` |
 | Baseline day | `npm run sim -- --scenario baseline --seed 42` |
 | Seven-day drift | `npx tsx tools/week.ts requestMargin 0.2` |
+| A week of households beside the statistical model | `npx tsx tools/households.ts 42 7` |
+| How a case moves chosen metrics at several seeds | `npx tsx tools/peek.ts C28 rescueShare,expiredUnits 42,43,44` |
 | Regenerate documents and reports (about 4 min) | `npm run docs` |
 | Re-export settings from the Python app | `npm run export-data` |
 
@@ -63,11 +65,15 @@ YYYY-MM-DD HH:MM | what changed, in one or two lines | how it was checked | comm
 - `engine/`: the simulation, plain TypeScript with no DOM. Runs in a Web Worker and in Node.
   - `core/` seeded random numbers, event queue, Python-style arithmetic.
   - `rules/`, `geo/`: pure rules ported from the Python (pooling, door code, rescue price, intake, forecast, site
-    planning, substitutes, expiry, zones, distance).
+    planning, substitutes, expiry, zones, distance), and the simulator's own: `vehicles.ts` (payload, range,
+    charging, cost) and `temperature.ts` (Q10).
   - `sim/`: the flows. `customers.ts`, `picking.ts`, `delivery.ts`, `supply.ts`, `upkeep.ts`, and `sim.ts` (the
-    world, stock, settings).
+    world, stock, settings), `households.ts` (households as agents, behind `householdMode`) and `street.ts` (street
+    selling of stock near its use-by, behind `streetOn`).
+  - `accounts.ts`: the profit and loss, shown in the Sizing panel's Accounts tab.
+  - `sizing.ts`: capacity of each station and people served; the exam's A3 sizing. Shown in the Sizing panel.
   - `metrics/`: tallies, the registry of about 110 metrics, the cause-and-effect map.
-  - `levers/cases.ts`: the 27 cases and 3 presets.
+  - `levers/cases.ts`: the 35 cases and 3 presets.
   - `index.ts`: the `Engine` class, the only thing the app, the tools and the tests use.
   - `params.ts`: every setting, with its source.
 - `app/`: Vite, React, zustand, plain three.js. `worker/` runs two engines (the run and its baseline twin),
@@ -92,7 +98,9 @@ YYYY-MM-DD HH:MM | what changed, in one or two lines | how it was checked | comm
 
 ## State (2026-12-01)
 
-- Built: engine, region view, hub view, A/B compare, 27 cases, guided demo, offline build, documents, reports.
+- Built: engine, region view, hub view, A/B compare, 35 cases, guided demo, offline build, documents, reports.
+- Added 3 December: vehicles, a mixed fleet with bicycles, temperature (Q10), households as agents and street selling
+  (both off by default), the Sizing panel with the accounts, routes on the map. On branch `f2h/sim3d-vehicles-agents`; the demo build on `main` does not have them.
 - Not built: packaged goods from the mother hub (case C25 does nothing), live mode, a dark theme.
 - Not run: the 2-hour soak at 600×.
 - Demo with seed 42. At other seeds C3, C7, C10 and C12 do not always move every expected metric.

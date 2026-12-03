@@ -6,6 +6,7 @@ import type { Hub, Job, Picker, Task } from '../model/types';
 import { allocate } from './customers';
 import { formTrips } from './delivery';
 import type { Sim } from './sim';
+import { orderLost } from './households';
 
 const TOTES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -206,6 +207,7 @@ function pack(s: Sim, hub: Hub, job: Job): void {
     job.state = 'cancelled'; order.status = 'cancelled';
     hub.crate[order.crateSlot] = null; order.crateSlot = -1;     // the slot kept for this bag is free again
     s.count(hub, 'jobsCancelledAtPack');
+    if (order.hh !== undefined) orderLost(s, s.households[order.hh]);
     s.emit('fulfilment.state_changed', hub, `${order.id} cancelled at pack: nothing was on the shelf`);
   } else {
     job.state = 'packed'; order.status = 'packed'; order.tPacked = s.t; order.units = picked; order.kg = kg; order.value = value;

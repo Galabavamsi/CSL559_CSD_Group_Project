@@ -36,6 +36,8 @@ export class RegionView {
   private heatMesh: THREE.Mesh | null = null;
   private columns: THREE.InstancedMesh;
   private movers: THREE.InstancedMesh; private agents: THREE.InstancedMesh; private stops: THREE.InstancedMesh; private pulses: THREE.InstancedMesh;
+  private routes: THREE.LineSegments; private routePos = new Float32Array(4096 * 6); private routeCol = new Float32Array(4096 * 6);
+  private homes: THREE.Points | null = null;
   private pulseList: { x: number; z: number; hx: number; hz: number; born: number; colour: string }[] = [];
   private rings: THREE.Group = new THREE.Group();
   private statusKey = '';
@@ -82,6 +84,12 @@ export class RegionView {
     this.agents = new THREE.InstancedMesh(new THREE.ConeGeometry(0.13, 0.42, 8), lam(), 512); this.agents.count = 0; sc.add(this.agents);
     this.stops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 8, 6), lam(), 1024); this.stops.count = 0; sc.add(this.stops);
     this.pulses = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), 300); this.pulses.count = 0; sc.add(this.pulses);
+    // each trip's planned round, from the agent through the stops still to make and back to the hub
+    const routeGeo = new THREE.BufferGeometry();
+    routeGeo.setAttribute('position', new THREE.BufferAttribute(this.routePos, 3).setUsage(THREE.DynamicDrawUsage));
+    routeGeo.setAttribute('color', new THREE.BufferAttribute(this.routeCol, 3).setUsage(THREE.DynamicDrawUsage));
+    routeGeo.setDrawRange(0, 0);
+    this.routes = new THREE.LineSegments(routeGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55 })); this.routes.frustumCulled = false; sc.add(this.routes);
     sc.add(this.rings); sc.add(this.labels);
     this.setHubs(world.hubs);
   }
@@ -138,6 +146,23 @@ export class RegionView {
   }
 
   /** Unserved demand as a heat layer, demand served as columns, and the planner's suggested sites as rings. */
+  /** Household mode: every household that uses us, as a dot from red (unhappy) to green (happy); subscribers are
+   *  a little larger. */
+  setHouseholds(dots: Float32Array): void {
+    if (this.homes) { this.scene.remove(this.homes); this.homes.geometry.dispose(); this.homes = null; }
+    if (!dots.length) return;
+    const n = dots.length / 4, pos = new Float32Array(n * 3), colour = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = dots[i * 4]; pos[i * 3 + 1] = 0.05; pos[i * 3 + 2] = dots[i * 4 + 1];
+      TMP.set(C.tomato).lerp(col('#2A8540'), Math.max(0, Math.min(1, (dots[i * 4 + 2] - 0.4) / 0.5)));
+      colour[i * 3] = TMP.r; colour[i * 3 + 1] = TMP.g; colour[i * 3 + 2] = TMP.b;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+    this.homes = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: 0.8 }));
+    this.scene.add(this.homes);
+  }
+
   setHeat(cells: string[], weight: Float32Array, sites: { x: number; z: number; radiusKm: number; gain: number }[], orderCells: string[], orderCount: Float32Array, onOpen?: (i: number) => void): void {
     if (this.heatMesh) { this.scene.remove(this.heatMesh); this.heatMesh.geometry.dispose(); this.heatMesh = null; }
     if (cells.length) {
@@ -196,7 +221,7 @@ export class RegionView {
       mat.color.set(h.status === 'closed' ? '#8A8478' : hubColour(h.id));
       m.ring.visible = h.status === 'busy';
       if (m.ring.visible) (m.ring.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.45 * Math.sin(now * 5);
-      const txt = `${m.info.code}${h.status === 'busy' ? ' BUSY' : h.status === 'closed' ? ' CLOSED' : ''}${h.cold ? ' · cold room down' : ''}\n${h.backlog} to pack · ${h.bags} bags${h.dock ? ` · ${h.dock} lots` : ''}`;
+      const txt = `${m.info.code}${h.status === 'busy' ? ' BUSY' : h.status === 'closed' ? ' CLOSED' : ''}${h.cold ? ' · cold room down' : ''}\n${h.backlog} to pack · ${h.bags} bags${h.dock ? ` · ${h.dock} lots` : ''}${h.charging ? ` · ${h.charging} charging` : ''}`;
       if (m.label.element.textContent !== txt) { m.label.element.textContent = txt; m.label.element.dataset.status = h.status; }
     }
     // farmers and trucks
@@ -211,16 +236,39 @@ export class RegionView {
     this.movers.count = n; this.movers.instanceMatrix.needsUpdate = true; if (this.movers.instanceColor) this.movers.instanceColor.needsUpdate = true;
     // delivery agents
     n = 0; const ag = snap.agents;
-    for (let i = 0; i < ag.length && n < 512; i += 8) {
+    const at = new Map<number, [number, number]>();                // where each trip's agent is now
+    for (let i = 0; i < ag.length && n < 512; i += 10) {
       const k = Math.min(1, Math.max(0, (t - ag[i + 4]) / Math.max(1e-6, ag[i + 5] - ag[i + 4])));
       const x = ag[i] + (ag[i + 2] - ag[i]) * k, z = ag[i + 1] + (ag[i + 3] - ag[i + 1]) * k;
-      setInstance(this.agents, n, x, 0.24, z, 1, 1, 1);
-      this.agents.setColorAt(n, TMP.set(ag[i + 6] === 2 ? C.mango : hubColour(ag[i + 7])).offsetHSL(0, 0, ag[i + 6] === 3 ? 0.18 : 0)); n++;
+      at.set(ag[i + 8], [x, z]);
+      // the vehicle's size shows its kind: e-scooter, battery cart (wider), electric auto (largest), bicycle (thin)
+      const v = ag[i + 9], w = v === 2 ? 1.9 : v === 1 ? 1.35 : v === 3 ? 0.7 : 1, hgt = v === 2 ? 1.25 : v === 1 ? 0.9 : v === 3 ? 0.8 : 1;
+      setInstance(this.agents, n, x, 0.24 * hgt, z, w, hgt, w);
+      this.agents.setColorAt(n, TMP.set(ag[i + 6] === 4 ? '#7B4BA8' : ag[i + 6] === 2 ? C.mango : hubColour(ag[i + 7])).offsetHSL(0, 0, ag[i + 6] === 3 ? 0.18 : 0)); n++;
     }
     this.agents.count = n; this.agents.instanceMatrix.needsUpdate = true; if (this.agents.instanceColor) this.agents.instanceColor.needsUpdate = true;
     n = 0; const st = snap.stops;
     if (this.detail > 0.6) for (let i = 0; i < st.length && n < 1024; i += 4) { setInstance(this.stops, n, st[i], 0.1, st[i + 1], 1, 1, 1); this.stops.setColorAt(n, TMP.set(hubColour(st[i + 2]))); n++; }
     this.stops.count = n; this.stops.instanceMatrix.needsUpdate = true; if (this.stops.instanceColor) this.stops.instanceColor.needsUpdate = true;
+    // routes: agent -> remaining stops in order -> hub, one line per trip in its hub's colour
+    let seg = 0;
+    const put = (x0: number, z0: number, x1: number, z1: number, c: THREE.Color) => {
+      if (seg >= 4096) return;
+      this.routePos.set([x0, 0.06, z0, x1, 0.06, z1], seg * 6); this.routeCol.set([c.r, c.g, c.b, c.r, c.g, c.b], seg * 6); seg++;
+    };
+    if (this.detail > 0.6) {
+      let i = 0;
+      while (i < st.length) {
+        const trip = st[i + 3], hubId = st[i + 2], hub = this.hubMeshes.get(hubId);
+        const start = at.get(trip), c = TMP.set(hubColour(hubId)).clone();
+        let px = start ? start[0] : hub?.info.x ?? st[i], pz = start ? start[1] : hub?.info.z ?? st[i + 1];
+        for (; i < st.length && st[i + 3] === trip; i += 4) { put(px, pz, st[i], st[i + 1], c); px = st[i]; pz = st[i + 1]; }
+        if (hub) put(px, pz, hub.info.x, hub.info.z, c);
+      }
+    }
+    this.routes.geometry.setDrawRange(0, seg * 2);
+    (this.routes.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    (this.routes.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
     // order pulses: a dot runs from the customer to the hub
     n = 0;
     this.pulseList = this.pulseList.filter((p) => now - p.born < 1.4);
@@ -307,7 +355,7 @@ export class HubView {
     });
     (this.coldRoom.material as THREE.MeshLambertMaterial).color.set(h.cold ? C.tomato : C.cold);
     (this.coldRoom.material as THREE.MeshLambertMaterial).opacity = h.cold ? 0.28 : 0.1;
-    this.lCold.element.textContent = h.cold ? `Cold room DOWN: chilled stock ageing ${h.coldAging}×` : 'Cold room (chilled)';
+    this.lCold.element.textContent = h.cold ? `Cold room DOWN: chilled stock ageing ${h.coldAging}× at room temperature` : `Cold room (chilled) ${h.coldRoomC} °C`;
     // pickers walk the aisle in walk_seq order; their totes ride with them
     let n = 0, tn = 0;
     for (const p of h.pickers) {
@@ -354,7 +402,13 @@ export class HubView {
     }
     this.bags.count = n;
     n = 0;
+    let charging = 0;
     for (const a of h.agents) {
+      if (a.state === 'charging') {                                 // at the charging bay, blinking while the battery fills
+        setInstance(this.agents, n, -10.4, 0.72, -3 + charging * 0.8, 1, 1, 1);
+        this.agents.setColorAt(n, TMP.set(Math.floor(performance.now() / 500) % 2 ? '#F2C14E' : '#2A8540')); n++; charging++;
+        continue;
+      }
       if (a.state !== 'idle' && a.state !== 'loading') continue;
       setInstance(this.agents, n, a.state === 'loading' ? -6.4 : -8.6, 0.72, a.state === 'loading' ? -3.6 - n * 0.2 : -3 + n * 0.8, 1, 1, 1);
       this.agents.setColorAt(n, TMP.set(a.state === 'loading' ? C.mango : C.tomato)); n++;
@@ -365,7 +419,9 @@ export class HubView {
     this.lDock.element.textContent = `Dock: ${c.lotsOnDock} lot${c.lotsOnDock === 1 ? '' : 's'} here, ${c.lotsExpected} on the way`;
     this.lQueue.element.textContent = `${c.jobsWaiting} waiting · ${c.picking} being picked${h.status === 'busy' ? ' · BUSY' : ''}`;
     this.lQueue.element.dataset.status = h.status;
-    this.lBags.element.textContent = `Crate slots: ${c.bagsWaiting} bag${c.bagsWaiting === 1 ? '' : 's'} waiting${c.bagsWaiting ? `, oldest ${Math.round(c.oldestBagS / 60)} min` : ''} · ${c.agentsFree} agent${c.agentsFree === 1 ? '' : 's'} free`;
+    const charged = h.agents.filter((a) => a.kind !== 3);          // bicycles have no battery
+    const low = charged.length ? Math.min(...charged.map((a) => a.kmLeft)) : 0;
+    this.lBags.element.textContent = `Crate slots: ${c.bagsWaiting} bag${c.bagsWaiting === 1 ? '' : 's'} waiting${c.bagsWaiting ? `, oldest ${Math.round(c.oldestBagS / 60)} min` : ''} · ${c.agentsFree} agent${c.agentsFree === 1 ? '' : 's'} free · ${h.vehicle}${charging ? `, ${charging} charging` : ''}, lowest battery ${Math.max(0, low).toFixed(0)} of ${h.fullKm.toFixed(0)} km`;
   }
 }
 
@@ -432,8 +488,9 @@ export class Stage {
     if (!this.baseZonesSet) { this.baseRegion!.setZones(zones); this.baseZonesSet = true; }
   }
   private baseZonesSet = false; private onOpenSite: (i: number) => void = () => {};
-  setHeat(m: { cells: string[]; weight: Float32Array; sites: any[]; orderCells: string[]; orderCount: Float32Array }): void {
+  setHeat(m: { cells: string[]; weight: Float32Array; sites: any[]; orderCells: string[]; orderCount: Float32Array; households: Float32Array }): void {
     this.region?.setHeat(m.cells, m.weight, m.sites, m.orderCells, m.orderCount, this.onOpenSite);
+    this.region?.setHouseholds(m.households);
   }
   setSnap(snap: RegionSnap, base: RegionSnap | null, hub: HubSnap | null, speed: number, playing: boolean): void {
     const now = performance.now() / 1000;
